@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SKY SCHEDULE — 비행기 전용 스케줄</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <meta name="theme-color" content="#F5F5F7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="SKY SCHEDULE" />
+  <style>
+    /* 100% Self-Contained Apple HIG CSS — Zero External CSS/Font/Tailwind Downloads for Instant Weak-Signal & Offline Boot */
+    :root {
+      --bg: #F5F5F7;
+      --surface: #FFFFFF;
+      --surface-2: #F2F2F7;
+      --glass: rgba(255, 255, 255, 0.84);
+      --ink: #1D1D1F;
+      --ink2: #424245;
+      --mute: #6E6E73;
+      --hairline: rgba(0, 0, 0, 0.08);
+      --seg-bg: #E5E5EA;
+      --accent: #0071E3;
+      --accent-hover: #0077ED;
+      --green: #248A3D;
+      --green-bg: rgba(52, 199, 89, 0.14);
+      --blue-bg: rgba(0, 113, 227, 0.12);
+      --amber: #B25000;
+      --amber-bg: rgba(255, 149, 0, 0.15);
+      --red: #D70015;
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.045), 0 1px 2px rgba(0, 0, 0, 0.04);
+      --base-size: 16.5px;
+    }
+
+    html.dark {
+      --bg: #000000;
+      --surface: #1C1C1E;
+      --surface-2: #2C2C2E;
+      --glass: rgba(28, 28, 30, 0.86);
+      --ink: #F5F5F7;
+      --ink2: #D1D1D6;
+      --mute: #98989D;
+      --hairline: rgba(255, 255, 255, 0.11);
+      --seg-bg: #1C1C1E;
+      --accent: #0A84FF;
+      --accent-hover: #409CFF;
+      --green: #30D158;
+      --green-bg: rgba(48, 209, 88, 0.18);
+      --blue-bg: rgba(10, 132, 255, 0.18);
+      --amber: #FF9F0A;
+      --amber-bg: rgba(255, 159, 10, 0.18);
+      --red: #FF453A;
+      --shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    html.xlarge { --base-size: 19.5px; }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: var(--base-size);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      word-break: keep-all;
+      overscroll-behavior-y: contain;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+      overflow-x: hidden;
+    }
+
+    button, a { touch-action: manipulation; font-family: inherit; cursor: pointer; border: none; }
+    a { text-decoration: none; }
+    .hidden { display: none !important; }
+    .tnum { font-variant-numeric: tabular-nums; }
+
+    /* Layout Helpers */
+    .container { max-width: 780px; margin: 0 auto; padding: 0 14px; }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 10px; }
+    .row { display: flex; align-items: center; gap: 10px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .row-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .grow { flex: 1; min-width: 0; }
+    .shrink-0 { flex-shrink: 0; }
+
+    /* Header */
+    .apple-glass {
+      background: var(--glass);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 0.5px solid var(--hairline);
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    .topbar-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .app-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(180deg, #0A84FF 0%, #0051B5 100%);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0, 81, 181, 0.28);
+    }
+    .brand-title { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; }
+    .brand-sub { font-size: 0.7rem; font-weight: 500; color: var(--mute); }
+
+    .clock-pill {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-2);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .mob-clock-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 6px 16px;
+      border-top: 0.5px solid var(--hairline);
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    /* Offline / Weak Signal Banner */
+    .net-banner {
+      background: var(--amber-bg);
+      color: var(--amber);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 7px 14px;
+      border-bottom: 0.5px solid var(--hairline);
+    }
+
+    /* Main Content */
+    main { padding-top: 16px; }
+
+    /* Cards */
+    .apple-card {
+      background: var(--surface);
+      border: 0.5px solid var(--hairline);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+    .apple-card.flush { padding: 0; overflow: hidden; }
+    .apple-inset {
+      background: var(--surface-2);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+
+    h1 { margin: 0; font-size: 1.32rem; font-weight: 800; letter-spacing: -0.025em; }
+    h2 { margin: 0; font-size: 1.18rem; font-weight: 800; letter-spacing: -0.02em; }
+    .subtext { margin: 4px 0 0; font-size: 0.85rem; color: var(--mute); line-height: 1.45; }
+    .label { display: block; font-size: 0.75rem; font-weight: 600; color: var(--mute); margin: 0 0 6px 4px; }
+
+    /* Desktop iOS Segmented Control */
+    .seg-track {
+      display: none;
+      background: var(--seg-bg);
+      border-radius: 14px;
+      padding: 4px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .seg-btn {
+      min-height: 44px;
+      border-radius: 11px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--mute);
+      background: transparent;
+      transition: all 0.2s cubic-bezier(0.25, 0.1, 0.25, 1);
+    }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08), 0 0.5px 1px rgba(0, 0, 0, 0.06);
+    }
+    html.dark .seg-btn.active { background: #3A3A3C; color: #FFFFFF; }
+
+    /* Grids */
+    .search-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .form-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
+
+    /* Inputs */
+    input, select {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--ink);
+      border: 1px solid transparent;
+      border-radius: 14px;
+      min-height: 50px;
+      padding: 0 15px;
+      font-size: max(16px, 1rem);
+      font-weight: 600;
+      font-family: inherit;
+      transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:focus, select:focus {
+      outline: none;
+      background: var(--surface);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3.5px rgba(0, 113, 227, 0.2);
+    }
+    .upper { text-transform: uppercase; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 999px;
+      font-weight: 600;
+      padding: 0 18px;
+      min-height: 46px;
+      font-size: 0.92rem;
+      transition: opacity 0.15s ease, transform 0.12s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-apple { background: var(--accent); color: #FFFFFF; min-height: 50px; }
+    .btn-apple:hover { background: var(--accent-hover); }
+    .btn-tinted { background: var(--blue-bg); color: var(--accent); }
+    .btn-tinted:hover { opacity: 0.86; }
+    .btn-soft { background: var(--surface-2); color: var(--ink); border: 0.5px solid var(--hairline); }
+    .btn-soft:hover { opacity: 0.86; }
+    .btn-sm { min-height: 36px; padding: 0 13px; font-size: 0.78rem; }
+    .btn-md { min-height: 40px; padding: 0 15px; font-size: 0.82rem; }
+    .btn-full { width: 100%; }
+
+    /* Horizontal Scroll Chips on Mobile */
+    .chip-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .chip-scroll::-webkit-scrollbar { display: none; }
+    .chip { flex-shrink: 0; min-height: 38px; padding: 0 14px; font-size: 0.82rem; }
+
+    /* Pills & Badges */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 999px; background: currentColor; }
+
+    /* Boarding Pass */
+    .route-board {
+      margin: 20px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 4px;
+    }
+    .iata-big { font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; }
+    .city-sub { font-size: 0.8rem; font-weight: 500; color: var(--mute); margin-top: 3px; }
+    .route-line-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 6px; }
+    .route-line { width: 100%; display: flex; align-items: center; gap: 6px; }
+    .dotted { flex: 1; border-top: 2px dotted var(--hairline); }
+
+    .pass-divider {
+      position: relative;
+      border-top: 1.5px dashed var(--hairline);
+      margin: 20px -20px;
+    }
+    .pass-divider::before, .pass-divider::after {
+      content: "";
+      position: absolute;
+      top: -11px;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--bg);
+    }
+    .pass-divider::before { left: -11px; }
+    .pass-divider::after { right: -11px; }
+
+    /* Grouped List Rows */
+    .list-box { border: 0.5px solid var(--hairline); border-radius: 16px; overflow: hidden; }
+    .apple-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 15px 16px;
+      min-height: 54px;
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: background 0.15s ease;
+    }
+    .apple-row:hover { background: var(--surface-2); }
+    .apple-row + .apple-row { border-top: 0.5px solid var(--hairline); }
+
+    /* Map Container */
+    #flightMap {
+      height: clamp(270px, 42vh, 380px);
+      width: 100%;
+      border-radius: 18px;
+      background: var(--surface-2);
+      z-index: 1;
+      overflow: hidden;
+    }
+    .map-fallback {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      gap: 10px;
+      color: var(--ink2);
+    }
+
+    /* Native Mobile Bottom Tab Bar */
+    .mob-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      border-top: 0.5px solid var(--hairline);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .mob-nav-grid { display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px 8px; }
+    .mob-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 54px;
+      color: var(--mute);
+      background: transparent;
+      font-size: 11.5px;
+      font-weight: 600;
+      position: relative;
+    }
+    .mob-tab.active { color: var(--accent); font-weight: 700; }
+    .mob-badge {
+      position: absolute;
+      top: 5px;
+      right: 24%;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Modal Sheet */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%) translateY(8px);
+      background: rgba(29, 29, 31, 0.94);
+      backdrop-filter: blur(14px);
+      color: #FFFFFF;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (min-width: 640px) {
+      .container { padding: 0 20px; }
+      .clock-pill { display: flex; }
+      .mob-clock-bar, .mob-nav { display: none; }
+      .seg-track { display: grid; }
+      .search-grid { grid-template-columns: 5fr 4fr 3fr; align-items: end; }
+      .form-grid { grid-template-columns: 1fr 1fr; }
+      .chip-scroll { flex-wrap: wrap; overflow-x: visible; }
+      .apple-card { padding: 24px; }
+      .pass-divider { margin: 22px -24px; }
+      .iata-big { font-size: 2.35rem; }
+      .sheet-backdrop { align-items: center; }
+    }
+  
+    .time-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0 10px;
+    }
+    .time-box {
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 13px 14px;
+      border: 1px solid var(--sep);
+    }
+    .time-box.arr {
+      border-color: rgba(0, 113, 227, 0.22);
+    }
+    .time-kicker {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--mute);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .time-date {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 4px;
+    }
+    .time-big {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-top: 3px;
+      color: var(--ink);
+    }
+    .time-tz {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--mute);
+      margin-left: 3px;
+    }
+    .time-term {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink2);
+      margin-top: 4px;
+    }
+    .flight-meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: var(--blue-bg);
+      color: var(--ink);
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .day-plus-badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      background: var(--amber-bg);
+      color: var(--amber);
+    }
+    @media (max-width: 400px) {
+      .time-big { font-size: 1.42rem; }
+      .time-box { padding: 11px 11px; }
+    }
+
+  
+    .date-quick-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .date-pill {
+      height: 36px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1px solid var(--sep);
+      background: var(--surface-2);
+      color: var(--ink2);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .date-pill.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .input-clear-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-clear-wrap input {
+      padding-right: 40px;
+    }
+    .clear-x-btn {
+      position: absolute;
+      right: 10px;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 0;
+      background: rgba(142, 142, 147, 0.24);
+      color: var(--ink2);
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+  
+    .flight-progress-wrap {
+      margin: 12px 0 8px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--sep);
+    }
+    .flight-progress-bar {
+      position: relative;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--sep);
+      margin: 10px 0 8px;
+      overflow: visible;
+    }
+    .flight-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), #34C759);
+      transition: width 0.35s ease;
+    }
+    .flight-progress-plane {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 113, 227, 0.35);
+    }
+    .map-flight-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--blue-bg);
+      border: 1px solid rgba(0, 113, 227, 0.22);
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+  </style>
+</head>
+<body>
+  <!-- Apple Frosted Navigation Bar -->
+  <header class="apple-glass topbar">
+    <div id="netBanner" class="net-banner hidden">
+      오프라인 / 약한 신호 모드 — 저장된 스케줄과 캐시 데이터로 정상 작동 중입니다.
+    </div>
+    <div class="topbar-inner">
+      <div class="row grow">
+        <div class="app-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+          </svg>
+        </div>
+        <div class="grow">
+          <div class="brand-title">SKY SCHEDULE</div>
+          <div class="brand-sub">비행기 전용 스케줄</div>
+        </div>
+      </div>
+
+      <div class="row shrink-0" style="gap:6px;">
+        <div class="clock-pill tnum">
+          <span><span style="color:var(--mute);">한국</span> <strong id="clockKst">--:--</strong></span>
+          <span style="color:var(--hairline);">|</span>
+          <span><span style="color:var(--mute);">필리핀</span> <strong id="clockPht" style="color:var(--accent);">--:--</strong></span>
+        </div>
+        <button id="installAppBtn" type="button" class="btn btn-tinted btn-sm hidden">앱 설치</button>
+        <button id="fontToggleBtn" type="button" class="btn btn-soft btn-sm">큰글씨 +</button>
+        <button id="themeToggleBtn" type="button" class="btn btn-soft btn-sm" aria-label="화면 테마 변경">다크</button>
+      </div>
+    </div>
+
+    <div class="mob-clock-bar tnum">
+      <span><span style="color:var(--mute);">한국 KST</span> <strong id="clockKstMob">--:--</strong></span>
+      <span style="color:var(--mute);">·</span>
+      <span><span style="color:var(--mute);">필리핀 PHT</span> <strong id="clockPhtMob" style="color:var(--accent);">--:--</strong></span>
+    </div>
+  </header>
+
+  <main class="container stack">
+    <!-- Desktop/Tablet iOS Segmented Control -->
+    <nav class="seg-track" aria-label="주요 메뉴">
+      <button id="tabBtnSearch" type="button" class="seg-btn active">항공편 검색</button>
+      <button id="tabBtnBoard" type="button" class="seg-btn">내 스케줄 (<span id="boardCount" class="tnum">0</span>)</button>
+      <button id="tabBtnMap" type="button" class="seg-btn">지도 · 교통</button>
+    </nav>
+
+    <!-- TAB 1: FLIGHT SEARCH -->
+    <section id="panelSearch" class="stack">
+      <div class="apple-card stack">
+        <div>
+          <h1>항공편 조회</h1>
+          <p class="subtext">편명과 날짜를 선택하면 약한 신호에서도 빠르게 항로와 출도착 정보를 확인합니다.</p>
+        </div>
+
+        <div class="search-grid">
+          <div>
+            <label for="flightInput" class="label">항공편명</label>
+            <div class="input-clear-wrap">
+              <input id="flightInput" type="text" inputmode="text" autocomplete="off" placeholder="PR 463, KE 621" value="PR 463" class="upper tnum" />
+              <button id="clearFlightBtn" type="button" class="clear-x-btn" aria-label="편명 지우기">✕</button>
+            </div>
+          </div>
+          <div>
+            <label for="dateInput" class="label">출발 날짜</label>
+            <input id="dateInput" type="date" class="tnum" />
+          </div>
+          <div>
+            <button id="searchBtn" type="button" class="btn btn-apple btn-full">검색</button>
+          </div>
+        </div>
+
+        <div class="date-quick-row" id="dateQuickRow" aria-label="빠른 날짜 선택">
+          <span style="font-size:0.78rem;font-weight:700;color:var(--mute);">빠른 날짜:</span>
+          <button type="button" class="date-pill active" data-offset="0">오늘</button>
+          <button type="button" class="date-pill" data-offset="1">내일</button>
+          <button type="button" class="date-pill" data-offset="2">모레</button>
+        </div>
+
+        <div class="stack-sm">
+          <div class="label" style="margin-bottom:0;">자주 찾는 한국 ↔ 필리핀 편명</div>
+          <div id="quickChips" class="chip-scroll">
+            <button type="button" data-code="PR 463" class="btn btn-soft chip tnum">PR 463 · 김해→마닐라</button>
+            <button type="button" data-code="KE 621" class="btn btn-soft chip tnum">KE 621 · 인천→마닐라</button>
+            <button type="button" data-code="KE 623" class="btn btn-soft chip tnum">KE 623 · 인천→마닐라</button>
+            <button type="button" data-code="OZ 703" class="btn btn-soft chip tnum">OZ 703 · 인천→마닐라</button>
+            <button type="button" data-code="KE 622" class="btn btn-soft chip tnum">KE 622 · 마닐라→인천</button>
+            <button type="button" data-code="PR 468" class="btn btn-soft chip tnum">PR 468 · 마닐라→인천</button>
+            <button type="button" data-code="BX 711" class="btn btn-soft chip tnum">BX 711 · 김해→세부</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Apple Wallet Boarding Pass Result -->
+      <div id="searchResultArea" class="apple-card">
+        <div style="text-align:center;padding:28px 0;color:var(--mute);font-weight:500;">
+          편명을 입력하고 검색을 눌러주세요.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MY FLIGHT SCHEDULE BOARD -->
+    <section id="panelBoard" class="hidden stack">
+      <div class="apple-card stack">
+        <div class="row-between" style="flex-wrap:wrap;">
+          <div>
+            <h2>내 비행 스케줄</h2>
+            <p class="subtext">휴대폰에 저장되어 오프라인·지하주차장에서도 바로 열립니다.</p>
+          </div>
+          <button id="toggleAddFormBtn" type="button" class="btn btn-apple btn-md">+ 일정 추가</button>
+        </div>
+
+        <div id="addFormBox" class="hidden apple-inset stack-sm">
+          <div class="form-grid">
+            <div>
+              <label for="addFlight" class="label">항공편명 *</label>
+              <input id="addFlight" type="text" placeholder="예: PR 463" class="upper tnum" style="background:var(--surface);" />
+            </div>
+            <div>
+              <label for="addDate" class="label">날짜 *</label>
+              <input id="addDate" type="date" class="tnum" style="background:var(--surface);" />
+            </div>
+            <div>
+              <label for="addRoute" class="label">구간 (출발 → 도착)</label>
+              <input id="addRoute" type="text" placeholder="김해(PUS) → 마닐라(MNL)" style="background:var(--surface);" />
+            </div>
+            <div>
+              <label for="addTimePht" class="label">도착 예정 시각 (필리핀 PHT)</label>
+              <input id="addTimePht" type="time" value="15:30" class="tnum" style="background:var(--surface);" />
+            </div>
+            <div>
+              <label for="addTerminal" class="label">터미널</label>
+              <select id="addTerminal" style="background:var(--surface);">
+                <option value="NAIA T1">마닐라 NAIA T1</option>
+                <option value="NAIA T2">마닐라 NAIA T2</option>
+                <option value="NAIA T3" selected>마닐라 NAIA T3</option>
+                <option value="NAIA T4">마닐라 NAIA T4</option>
+                <option value="ICN T1">인천공항 T1</option>
+                <option value="ICN T2">인천공항 T2</option>
+                <option value="PUS 국제선">김해공항 국제선</option>
+                <option value="직접 확인">기타 / 직접 확인</option>
+              </select>
+            </div>
+            <div>
+              <label for="addMemo" class="label">탑승자 · 메모</label>
+              <input id="addMemo" type="text" placeholder="예: 김 회장님 · 차량 배차" style="background:var(--surface);" />
+            </div>
+          </div>
+          <div class="row" style="justify-content:flex-end;margin-top:4px;">
+            <button id="cancelAddBtn" type="button" class="btn btn-soft btn-md">취소</button>
+            <button id="saveScheduleBtn" type="button" class="btn btn-apple btn-md">저장</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="scheduleList" class="stack"></div>
+    </section>
+
+    <!-- TAB 3: ROUTE MAP & AIRPORT TRAFFIC -->
+    <section id="panelMap" class="hidden stack">
+      <div class="apple-card stack-sm">
+        <div class="row-between" style="flex-wrap:wrap;">
+          <div>
+            <h2>항공 노선 지도</h2>
+            <p id="mapSubtitle" class="subtext">지도 탭을 열 때만 데이터를 사용해 통신량을 아낍니다.</p>
+          </div>
+          <div class="row" style="background:var(--surface-2);padding:4px;border-radius:999px;gap:4px;">
+            <button id="btnLayerSat" type="button" class="btn btn-apple btn-sm">위성</button>
+            <button id="btnLayerTopo" type="button" class="btn btn-soft btn-sm" style="border:none;background:transparent;">지도</button>
+          </div>
+        </div>
+        <div id="mapFlightBanner" class="map-flight-banner hidden tnum"></div>
+        <div id="flightMap">
+          <div class="map-fallback">
+            <div style="font-weight:700;">지도를 불러오는 중입니다...</div>
+            <div style="font-size:0.82rem;color:var(--mute);">신호가 매우 약할 경우 아래 공항 길찾기를 바로 이용하세요.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="apple-card flush">
+        <div style="padding:18px 18px 12px;">
+          <h2>공항 실시간 교통</h2>
+          <p class="subtext">터미널을 누르면 구글 지도 또는 Waze가 바로 열립니다.</p>
+        </div>
+        <div style="border-top:0.5px solid var(--hairline);">
+          <div class="apple-row">
+            <div class="grow">
+              <div>마닐라 NAIA 제1터미널 (T1)</div>
+              <div class="subtext" style="margin-top:2px;">필리핀항공(PR) · 아시아나(OZ)</div>
+            </div>
+            <div class="row shrink-0" style="gap:6px;">
+              <a href="https://www.google.com/maps/search/?api=1&query=NAIA+Terminal+1+Manila" target="_blank" rel="noopener noreferrer" class="btn btn-tinted btn-sm">Google</a>
+              <a href="https://waze.com/ul?q=NAIA%20Terminal%201" target="_blank" rel="noopener noreferrer" class="btn btn-soft btn-sm">Waze</a>
+            </div>
+          </div>
+
+          <div class="apple-row">
+            <div class="grow">
+              <div>마닐라 NAIA 제3터미널 (T3)</div>
+              <div class="subtext" style="margin-top:2px;">대한항공(KE) · 세부퍼시픽(5J)</div>
+            </div>
+            <div class="row shrink-0" style="gap:6px;">
+              <a href="https://www.google.com/maps/search/?api=1&query=NAIA+Terminal+3+Manila" target="_blank" rel="noopener noreferrer" class="btn btn-tinted btn-sm">Google</a>
+              <a href="https://waze.com/ul?q=NAIA%20Terminal%203" target="_blank" rel="noopener noreferrer" class="btn btn-soft btn-sm">Waze</a>
+            </div>
+          </div>
+
+          <div class="apple-row">
+            <div class="grow">
+              <div>인천국제공항 (ICN)</div>
+              <div class="subtext" style="margin-top:2px;">대한항공 T2 · 필리핀항공·아시아나 T1</div>
+            </div>
+            <div class="row shrink-0" style="gap:6px;">
+              <a href="https://www.google.com/maps/search/?api=1&query=Incheon+International+Airport+Terminal+2" target="_blank" rel="noopener noreferrer" class="btn btn-tinted btn-sm">T2</a>
+              <a href="https://www.google.com/maps/search/?api=1&query=Incheon+International+Airport+Terminal+1" target="_blank" rel="noopener noreferrer" class="btn btn-soft btn-sm">T1</a>
+            </div>
+          </div>
+
+          <div class="apple-row">
+            <div class="grow">
+              <div>부산 김해국제공항 (PUS)</div>
+              <div class="subtext" style="margin-top:2px;">PR 463 · BX 711 마닐라 직항</div>
+            </div>
+            <div class="row shrink-0" style="gap:6px;">
+              <a href="https://www.google.com/maps/search/?api=1&query=Gimhae+International+Airport" target="_blank" rel="noopener noreferrer" class="btn btn-tinted btn-sm">Google</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Native Mobile Bottom Tab Bar -->
+  <nav class="apple-glass mob-nav" aria-label="모바일 하단 메뉴">
+    <div class="mob-nav-grid">
+      <button id="mobTabSearch" type="button" class="mob-tab active">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+        </svg>
+        <span>항공편 검색</span>
+      </button>
+      <button id="mobTabBoard" type="button" class="mob-tab">
+        <span id="mobBoardBadge" class="mob-badge tnum">0</span>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/>
+        </svg>
+        <span>내 스케줄</span>
+      </button>
+      <button id="mobTabMap" type="button" class="mob-tab">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/>
+        </svg>
+        <span>지도 · 교통</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Install Guide Sheet -->
+  <div id="installSheet" class="sheet-backdrop hidden">
+    <div class="apple-card stack" style="width:100%;max-width:420px;">
+      <div class="row-between">
+        <h2>홈 화면에 앱으로 설치</h2>
+        <button id="closeInstallSheetBtn" type="button" class="btn btn-soft btn-sm">닫기</button>
+      </div>
+      <div class="stack-sm" style="font-size:0.9rem;color:var(--ink2);line-height:1.55;">
+        <div><strong>안드로이드 (Chrome):</strong> 오른쪽 위 <strong>⋮ 메뉴</strong> → <strong>앱 설치</strong> 또는 <strong>홈 화면에 추가</strong>를 누르세요.</div>
+        <div><strong>아이폰 (Safari):</strong> 화면 아래 <strong>공유 버튼(□↑)</strong> → <strong>홈 화면에 추가</strong>를 누르세요.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "sky_schedule_v1";
+      const CACHE_KEY = "sky_flight_cache_v1";
+      const API_TIMEOUT_MS = 4500;
+
+      // 1. Register Cache-First Service Worker for Instant Weak-Signal / Offline Boot
+      if ("serviceWorker" in navigator && window.location.protocol === "https:") {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("/sw.js").catch(() => {});
+        });
+      }
+
+      // 2. Live Online / Offline Signal Monitor
+      const netBanner = document.getElementById("netBanner");
+      function syncNetworkBanner() {
+        const offline = !navigator.onLine;
+        netBanner.classList.toggle("hidden", !offline);
+      }
+      syncNetworkBanner();
+      window.addEventListener("offline", () => {
+        syncNetworkBanner();
+        showToast("통신 신호가 끊겼습니다. 저장된 스케줄은 계속 볼 수 있습니다.");
+      });
+      window.addEventListener("online", () => {
+        syncNetworkBanner();
+        showToast("통신이 다시 연결되었습니다.");
+      });
+
+      // 3. PWA Install Button
+      let deferredPrompt = null;
+      const installBtn = document.getElementById("installAppBtn");
+      const installSheet = document.getElementById("installSheet");
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      if (!isStandalone) {
+        window.addEventListener("beforeinstallprompt", (e) => {
+          e.preventDefault();
+          deferredPrompt = e;
+          installBtn.classList.remove("hidden");
+        });
+        if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) installBtn.classList.remove("hidden");
+      }
+      installBtn.addEventListener("click", async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          installBtn.classList.add("hidden");
+        } else {
+          installSheet.classList.remove("hidden");
+        }
+      });
+      document.getElementById("closeInstallSheetBtn").addEventListener("click", () => installSheet.classList.add("hidden"));
+
+      // 4. Built-in Offline-Ready Route & Airline DB
+      const KNOWN_ROUTES = {
+        PR463: { iata: "PR463", icao: "PAL463", airline: "Philippine Airlines", airlineKr: "필리핀항공", origin: { iata: "PUS", city: "부산 김해", coords: [128.938, 35.1795] }, destination: { iata: "MNL", city: "마닐라 NAIA", coords: [121.02, 14.5086] }, depTime: "20:40", depTz: "KST", depOffset: 9, depTerminal: "김해 국제선", arrTime: "23:45", arrTz: "PHT", arrOffset: 8, arrTerminal: "NAIA 제1터미널", arrDayOffset: 0, durationText: "4시간 5분", terminal: "NAIA T1" },
+        KE621: { iata: "KE621", icao: "KAL621", airline: "Korean Air", airlineKr: "대한항공", origin: { iata: "ICN", city: "인천", coords: [126.4407, 37.4602] }, destination: { iata: "MNL", city: "마닐라 NAIA", coords: [121.02, 14.5086] }, depTime: "07:50", depTz: "KST", depOffset: 9, depTerminal: "인천 제2터미널", arrTime: "11:05", arrTz: "PHT", arrOffset: 8, arrTerminal: "NAIA 제1터미널", arrDayOffset: 0, durationText: "4시간 15분", terminal: "NAIA T1" },
+        KE623: { iata: "KE623", icao: "KAL623", airline: "Korean Air", airlineKr: "대한항공", origin: { iata: "ICN", city: "인천", coords: [126.4407, 37.4602] }, destination: { iata: "MNL", city: "마닐라 NAIA", coords: [121.02, 14.5086] }, depTime: "18:55", depTz: "KST", depOffset: 9, depTerminal: "인천 제2터미널", arrTime: "22:10", arrTz: "PHT", arrOffset: 8, arrTerminal: "NAIA 제1터미널", arrDayOffset: 0, durationText: "4시간 15분", terminal: "NAIA T1" },
+        KE622: { iata: "KE622", icao: "KAL622", airline: "Korean Air", airlineKr: "대한항공", origin: { iata: "MNL", city: "마닐라 NAIA", coords: [121.02, 14.5086] }, destination: { iata: "ICN", city: "인천", coords: [126.4407, 37.4602] }, depTime: "12:50", depTz: "PHT", depOffset: 8, depTerminal: "NAIA 제1터미널", arrTime: "17:45", arrTz: "KST", arrOffset: 9, arrTerminal: "인천 제2터미널", arrDayOffset: 0, durationText: "3시간 55분", terminal: "ICN T2" },
+        OZ703: { iata: "OZ703", icao: "AAR703", airline: "Asiana Airlines", airlineKr: "아시아나항공", origin: { iata: "ICN", city: "인천", coords: [126.4407, 37.4602] }, destination: { iata: "MNL", city: "마닐라 NAIA", coords: [121.02, 14.5086] }, depTime: "19:20", depTz: "KST", depOffset: 9, depTerminal: "인천 제2터미널", arrTime: "22:30", arrTz: "PHT", arrOffset: 8, arrTerminal: "NAIA 제1터미널", arrDayOffset: 0, durationText: "4시간 10분", terminal: "NAIA T1" },
+        PR468: { iata: "PR468", icao: "PAL468", airline: "Philippine Airlines", airlineKr: "필리핀항공", origin: { iata: "MNL", city: "마닐라 NAIA", coords: [121.02, 14.5086] }, destination: { iata: "ICN", city: "인천", coords: [126.4407, 37.4602] }, depTime: "14:10", depTz: "PHT", depOffset: 8, depTerminal: "NAIA 제1터미널", arrTime: "19:10", arrTz: "KST", arrOffset: 9, arrTerminal: "인천 제1터미널", arrDayOffset: 0, durationText: "4시간 0분", terminal: "ICN T1" },
+        PR469: { iata: "PR469", icao: "PAL469", airline: "Philippine Airlines", airlineKr: "필리핀항공", origin: { iata: "ICN", city: "인천", coords: [126.4407, 37.4602] }, destination: { iata: "MNL", city: "마닐라 NAIA", coords: [121.02, 14.5086] }, depTime: "18:35", depTz: "KST", depOffset: 9, depTerminal: "인천 제1터미널", arrTime: "21:45", arrTz: "PHT", arrOffset: 8, arrTerminal: "NAIA 제1터미널", arrDayOffset: 0, durationText: "4시간 10분", terminal: "NAIA T1" },
+        BX711: { iata: "BX711", icao: "ABL711", airline: "Air Busan", airlineKr: "에어부산", origin: { iata: "PUS", city: "부산 김해", coords: [128.938, 35.1795] }, destination: { iata: "CEB", city: "세부 막탄", coords: [123.9794, 10.3075] }, depTime: "21:10", depTz: "KST", depOffset: 9, depTerminal: "김해 국제선", arrTime: "00:35", arrTz: "PHT", arrOffset: 8, arrTerminal: "막탄 세부 T2", arrDayOffset: 1, durationText: "4시간 25분", terminal: "CEB T2" }
+      };
+
+      function formatKrDate(dateStr, addDays = 0) {
+        if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return dateStr || "";
+        const [y, m, d] = dateStr.split("-").map(Number);
+        const dt = new Date(Date.UTC(y, m - 1, d + addDays));
+        const days = ["일", "월", "화", "수", "목", "금", "토"];
+        return `${dt.getUTCMonth() + 1}월 ${dt.getUTCDate()}일 (${days[dt.getUTCDay()]})`;
+      }
+
+      function computeFlightCountdown(dateStr, depTime, depOffset, arrTime, arrOffset, arrDayOffset, inAir) {
+        if (inAir) return "현재 상공 비행 중";
+        if (!dateStr || !depTime || !/^\d{2}:\d{2}$/.test(depTime)) return "공식 사이트에서 출도착 시각 확인";
+        const [y, m, d] = dateStr.split("-").map(Number);
+        const [dh, dm] = depTime.split(":").map(Number);
+        const depUtcMs = Date.UTC(y, m - 1, d, dh - (depOffset ?? 9), dm);
+        const nowMs = Date.now();
+        const diffMin = Math.round((depUtcMs - nowMs) / 60000);
+        if (diffMin > 60 * 24) {
+          const daysLeft = Math.ceil(diffMin / (60 * 24));
+          return `출발까지 D-${daysLeft}`;
+        }
+        if (diffMin > 0) {
+          const h = Math.floor(diffMin / 60);
+          const mn = diffMin % 60;
+          return h > 0 ? `출발까지 ${h}시간 ${mn}분 남음` : `출발까지 ${mn}분 남음`;
+        }
+        if (arrTime && /^\d{2}:\d{2}$/.test(arrTime)) {
+          const [ah, am] = arrTime.split(":").map(Number);
+          const arrUtcMs = Date.UTC(y, m - 1, d + (arrDayOffset || 0), ah - (arrOffset ?? 8), am);
+          if (nowMs < arrUtcMs) {
+            const remMin = Math.max(1, Math.round((arrUtcMs - nowMs) / 60000));
+            const h = Math.floor(remMin / 60);
+            const mn = remMin % 60;
+            return h > 0 ? `예정 도착까지 약 ${h}시간 ${mn}분` : `예정 도착까지 약 ${mn}분`;
+          }
+          return "예정 도착 시각 경과";
+        }
+        return "출발 시각 경과";
+      }
+
+      const IATA_PREFIX_TO_AIRLINE = {
+        PR: { name: "Philippine Airlines", kr: "필리핀항공", icao: "PAL" },
+        KE: { name: "Korean Air", kr: "대한항공", icao: "KAL" },
+        OZ: { name: "Asiana Airlines", kr: "아시아나항공", icao: "AAR" },
+        "5J": { name: "Cebu Pacific", kr: "세부퍼시픽", icao: "CEB" },
+        BX: { name: "Air Busan", kr: "에어부산", icao: "ABL" },
+        LJ: { name: "Jin Air", kr: "진에어", icao: "JNA" },
+        "7C": { name: "Jeju Air", kr: "제주항공", icao: "JJA" },
+        TW: { name: "T'way Air", kr: "티웨이항공", icao: "TWB" },
+        Z2: { name: "Philippines AirAsia", kr: "에어아시아", icao: "APG" }
+      };
+
+      function todayStr() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+
+      function normalizeCode(raw) {
+        return String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      }
+
+      function buildOfficialLinks(code, dateStr) {
+        const clean = normalizeCode(code);
+        const m = clean.match(/^([A-Z0-9]{2})(\d{1,4})$/);
+        const [y, mo, da] = (dateStr || todayStr()).split("-");
+        return {
+          flightstats: m
+            ? `https://www.flightstats.com/v2/flight-tracker/${m[1]}/${m[2]}?year=${y}&month=${Number(mo)}&date=${Number(da)}`
+            : `https://www.flightstats.com/v2/flight-tracker/search`,
+          fr24: `https://www.flightradar24.com/data/flights/${clean.toLowerCase()}`,
+          google: `https://www.google.com/search?q=${encodeURIComponent(clean + " " + (dateStr || todayStr()) + " flight status")}`
+        };
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      function updateClocks() {
+        const now = new Date();
+        const kst = now.toLocaleTimeString("ko-KR", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hour12: false });
+        const pht = now.toLocaleTimeString("ko-KR", { timeZone: "Asia/Manila", hour: "2-digit", minute: "2-digit", hour12: false });
+        ["clockKst", "clockKstMob"].forEach((id) => { const n = document.getElementById(id); if (n) n.textContent = kst; });
+        ["clockPht", "clockPhtMob"].forEach((id) => { const n = document.getElementById(id); if (n) n.textContent = pht; });
+      }
+      updateClocks();
+      setInterval(updateClocks, 15000);
+
+      // Flight Result Cache Helpers (Weak Signal Resilience)
+      function readFlightCache(key) {
+        try {
+          const all = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}");
+          return all[key] || null;
+        } catch { return null; }
+      }
+      function writeFlightCache(key, val) {
+        try {
+          const all = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}");
+          all[key] = { ...val, cachedAt: Date.now() };
+          localStorage.setItem(CACHE_KEY, JSON.stringify(all));
+        } catch {}
+      }
+
+      async function fetchWithTimeout(url, opts, timeoutMs) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+          const res = await fetch(url, { ...(opts || {}), signal: ctrl.signal });
+          clearTimeout(timer);
+          return res;
+        } catch (err) {
+          clearTimeout(timer);
+          throw err;
+        }
+      }
+
+      let schedules = [];
+      let currentFlightResult = null;
+      let map = null;
+      let satLayer = null;
+      let topoLayer = null;
+      let routeGroup = null;
+      let leafletLoading = false;
+
+      function loadSchedules() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch {}
+        const t = todayStr();
+        return [
+          {
+            id: "sample-1",
+            flight: "KE621",
+            date: t,
+            route: "인천(ICN) → 마닐라(MNL)",
+            timePht: "11:05",
+            terminal: "NAIA T1",
+            memo: "인천 T2 07:50 출발 → 마닐라 11:05 도착 예정",
+            originCoords: [126.4407, 37.4602],
+            destCoords: [121.02, 14.5086]
+          },
+          {
+            id: "sample-2",
+            flight: "PR463",
+            date: t,
+            route: "부산 김해(PUS) → 마닐라(MNL)",
+            timePht: "23:45",
+            terminal: "NAIA T1",
+            memo: "김해 국제선 20:40 출발 → 마닐라 23:45 도착 예정",
+            originCoords: [128.938, 35.1795],
+            destCoords: [121.02, 14.5086]
+          }
+        ];
+      }
+
+      function syncCountBadges() {
+        const c = String(schedules.length);
+        const bc = document.getElementById("boardCount");
+        const mb = document.getElementById("mobBoardBadge");
+        if (bc) bc.textContent = c;
+        if (mb) {
+          mb.textContent = c;
+          mb.style.display = schedules.length ? "flex" : "none";
+        }
+      }
+
+      function saveSchedules() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(schedules)); } catch {}
+        syncCountBadges();
+      }
+
+      function addMinutesToTime(hhmm, delta) {
+        const [h, m] = (hhmm || "12:00").split(":").map(Number);
+        const total = (h * 60 + m + delta + 1440) % 1440;
+        return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+      }
+
+      function phtToKst(hhmm) { return addMinutesToTime(hhmm, 60); }
+
+      function dayDiffBadge(dateStr) {
+        const diff = Math.round((new Date(dateStr + "T00:00:00") - new Date(todayStr() + "T00:00:00")) / 86400000);
+        if (diff === 0) return { text: "오늘 운항", style: "background:var(--green-bg);color:var(--green);" };
+        if (diff > 0) return { text: `D-${diff}`, style: "background:var(--blue-bg);color:var(--accent);" };
+        return { text: `${Math.abs(diff)}일 전`, style: "background:var(--surface-2);color:var(--mute);" };
+      }
+
+      function switchTab(name) {
+        const panels = { search: "panelSearch", board: "panelBoard", map: "panelMap" };
+        const deskBtns = { search: "tabBtnSearch", board: "tabBtnBoard", map: "tabBtnMap" };
+        const mobBtns = { search: "mobTabSearch", board: "mobTabBoard", map: "mobTabMap" };
+        Object.keys(panels).forEach((k) => {
+          document.getElementById(panels[k]).classList.toggle("hidden", k !== name);
+          document.getElementById(deskBtns[k]).classList.toggle("active", k === name);
+          document.getElementById(mobBtns[k]).classList.toggle("active", k === name);
+        });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        if (name === "map") {
+          ensureLeafletAndDraw();
+        }
+      }
+
+      document.getElementById("tabBtnSearch").addEventListener("click", () => switchTab("search"));
+      document.getElementById("tabBtnBoard").addEventListener("click", () => switchTab("board"));
+      document.getElementById("tabBtnMap").addEventListener("click", () => switchTab("map"));
+      document.getElementById("mobTabSearch").addEventListener("click", () => switchTab("search"));
+      document.getElementById("mobTabBoard").addEventListener("click", () => switchTab("board"));
+      document.getElementById("mobTabMap").addEventListener("click", () => switchTab("map"));
+
+      document.getElementById("fontToggleBtn").addEventListener("click", (e) => {
+        const on = document.documentElement.classList.toggle("xlarge");
+        e.currentTarget.textContent = on ? "보통 글씨" : "큰글씨 +";
+        showToast(on ? "초대형 큰글씨로 전환되었습니다." : "기본 글씨 크기로 돌아왔습니다.");
+      });
+
+      document.getElementById("themeToggleBtn").addEventListener("click", (e) => {
+        const dark = document.documentElement.classList.toggle("dark");
+        e.currentTarget.textContent = dark ? "화이트" : "다크";
+      });
+
+      // Build Result Object
+      function buildResult(code, dateStr, data, sourceMode) {
+        const known = KNOWN_ROUTES[code];
+        const airlineGuess = IATA_PREFIX_TO_AIRLINE[code.slice(0, 2)];
+        const links = buildOfficialLinks(code, dateStr);
+        return {
+          iata: (data && data.iataCode) || (known && known.iata) || code,
+          icao: (data && data.callsign) || (known && known.icao) || (airlineGuess ? airlineGuess.icao + code.slice(2) : code),
+          airline: (data && data.airline) || (known && known.airline) || (airlineGuess ? airlineGuess.name : "International Flight"),
+          airlineKr: (known && known.airlineKr) || (airlineGuess ? airlineGuess.kr : "국제선"),
+          inAir: Boolean(data && data.inAir),
+          live: data && data.live ? data.live : null,
+          origin: (data && data.origin) || (known && known.origin) || null,
+          destination: (data && data.destination) || (known && known.destination) || null,
+          eta: (data && data.eta) || null,
+          depTime: (data && data.schedule && data.schedule.depTime) || (known && known.depTime) || null,
+          depTz: (data && data.schedule && data.schedule.depTz) || (known && known.depTz) || "",
+          depOffset: (data && data.schedule && typeof data.schedule.depOffset === "number") ? data.schedule.depOffset : (known ? known.depOffset : null),
+          depTerminal: (data && data.schedule && data.schedule.depTerminal) || (known && known.depTerminal) || "출발 터미널 확인",
+          arrTime: (data && data.schedule && data.schedule.arrTime) || (known && known.arrTime) || null,
+          arrTz: (data && data.schedule && data.schedule.arrTz) || (known && known.arrTz) || "",
+          arrOffset: (data && data.schedule && typeof data.schedule.arrOffset === "number") ? data.schedule.arrOffset : (known ? known.arrOffset : null),
+          arrTerminal: (data && data.schedule && data.schedule.arrTerminal) || (known && known.arrTerminal) || (known && known.terminal) || "도착 터미널 확인",
+          arrDayOffset: (data && data.schedule && typeof data.schedule.arrDayOffset === "number") ? data.schedule.arrDayOffset : ((known && known.arrDayOffset) || 0),
+          durationText: (data && data.schedule && data.schedule.durationText) || (known && known.durationText) || null,
+          terminal: (known && known.terminal) || "터미널 확인",
+          date: dateStr,
+          sourceMode: sourceMode || "local",
+          links: {
+            flightstats: (data && data.externalLinks && data.externalLinks.flightstatsDate) || links.flightstats,
+            fr24: (data && data.externalLinks && data.externalLinks.flightradar24) || links.fr24,
+            google: (data && data.externalLinks && data.externalLinks.googleStatus) || links.google
+          }
+        };
+      }
+
+      // Instant Optimistic Search + 4.5s Timeout Live Refresh (Never Hangs on Weak Signal)
+      async function searchFlight(codeInput, dateInputVal) {
+        const code = normalizeCode(codeInput);
+        const dateStr = dateInputVal || todayStr();
+        if (!code) { showToast("항공편명을 입력해 주세요."); return; }
+        document.getElementById("flightInput").value = code;
+        document.getElementById("dateInput").value = dateStr;
+
+        const cacheKey = `${code}_${dateStr}`;
+        const cached = readFlightCache(cacheKey);
+        const immediate = cached ? { ...cached, sourceMode: "cached" } : buildResult(code, dateStr, null, "local");
+        currentFlightResult = immediate;
+        renderSearchResult(immediate);
+
+        const canCallServer = navigator.onLine && window.location.protocol.startsWith("http") && !window.location.hostname.includes("localhost") && window.location.hostname !== "";
+        if (!canCallServer) return;
+
+        try {
+          const resp = await fetchWithTimeout(`/api/flights?callsign=${encodeURIComponent(code)}&date=${encodeURIComponent(dateStr)}`, {}, API_TIMEOUT_MS);
+          if (resp.ok) {
+            const json = await resp.json();
+            if (json && (json.callsign || json.iataCode)) {
+              const fresh = buildResult(code, dateStr, json, "live");
+              writeFlightCache(cacheKey, fresh);
+              currentFlightResult = fresh;
+              renderSearchResult(fresh);
+            }
+          }
+        } catch {
+          const fallback = { ...immediate, sourceMode: "weak_signal" };
+          currentFlightResult = fallback;
+          renderSearchResult(fallback);
+        }
+      }
+
+      function renderSearchResult(r) {
+        const area = document.getElementById("searchResultArea");
+        const statusPill = r.inAir
+          ? `<span class="pill" style="background:var(--green-bg);color:var(--green);"><span class="dot"></span>실시간 비행 중</span>`
+          : `<span class="pill" style="background:var(--blue-bg);color:var(--accent);"><span class="dot"></span>운항 예정 · 지상 대기</span>`;
+
+        const signalNote = r.sourceMode === "weak_signal"
+          ? `<span class="pill" style="background:var(--amber-bg);color:var(--amber);">약한 신호 · 캐시 표시</span>`
+          : "";
+
+        const routeBoard = (r.origin && r.destination)
+          ? `
+            <div class="route-board">
+              <div style="min-width:76px;">
+                <div class="iata-big tnum">${r.origin.iata}</div>
+                <div class="city-sub">${r.origin.city || r.origin.name || ""}</div>
+              </div>
+              <div class="route-line-wrap">
+                <div class="route-line">
+                  <span style="width:8px;height:8px;border-radius:999px;background:var(--accent);"></span>
+                  <div class="dotted"></div>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--accent)" aria-hidden="true">
+                    <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+                  </svg>
+                  <div class="dotted"></div>
+                  <span style="width:8px;height:8px;border-radius:999px;background:var(--green);"></span>
+                </div>
+                <span style="font-size:0.72rem;font-weight:600;color:var(--mute);" class="tnum">${r.date}</span>
+              </div>
+              <div style="min-width:76px;text-align:right;">
+                <div class="iata-big tnum">${r.destination.iata}</div>
+                <div class="city-sub">${r.destination.city || r.destination.name || ""}</div>
+              </div>
+            </div>
+          `
+          : `
+            <div class="apple-inset" style="margin:18px 0;font-size:0.88rem;color:var(--ink2);font-weight:500;">
+              아래 공식 링크에서 <strong>${r.date}</strong> 기준 정확한 출발·도착 공항과 게이트 번호를 바로 확인하실 수 있습니다.
+            </div>
+          `;
+
+        const depDateKr = formatKrDate(r.date, 0);
+        const arrDateKr = formatKrDate(r.date, r.arrDayOffset || 0);
+        const countdownLabel = computeFlightCountdown(r.date, r.depTime, r.depOffset, r.arrTime, r.arrOffset, r.arrDayOffset, r.inAir);
+        const liveEtaLabel = (r.eta && typeof r.eta === "object")
+          ? (r.arrTz === "KST" ? r.eta.etaKst : r.eta.etaPht) || r.eta.remainingLabel
+          : (typeof r.eta === "string" ? r.eta : null);
+
+        const scheduleBlock = r.depTime && r.arrTime
+          ? `
+            <div class="time-grid tnum">
+              <div class="time-box">
+                <div class="time-kicker">
+                  <span>출발 예정</span>
+                  <span>${r.depTz}</span>
+                </div>
+                <div class="time-date">${depDateKr}</div>
+                <div class="time-big">${r.depTime}<span class="time-tz">${r.depTz}</span></div>
+                <div class="time-term">${r.depTerminal}</div>
+              </div>
+              <div class="time-box arr">
+                <div class="time-kicker">
+                  <span style="color:var(--accent);">${r.inAir && liveEtaLabel ? "실시간 도착 예상" : "도착 예정"}</span>
+                  ${r.arrDayOffset > 0 ? `<span class="day-plus-badge">+${r.arrDayOffset}일</span>` : `<span>${r.arrTz}</span>`}
+                </div>
+                <div class="time-date">${arrDateKr}</div>
+                <div class="time-big" style="color:var(--accent);">${r.inAir && liveEtaLabel ? liveEtaLabel : r.arrTime}<span class="time-tz">${r.inAir && liveEtaLabel ? "" : r.arrTz}</span></div>
+                <div class="time-term">${r.arrTerminal}</div>
+              </div>
+            </div>
+            <div class="flight-progress-wrap tnum">
+              <div class="row-between" style="font-size:0.78rem;font-weight:700;">
+                <span>⏱ 비행시간 <strong>${r.durationText}</strong></span>
+                <span style="color:var(--accent);">${countdownLabel}</span>
+              </div>
+              <div class="flight-progress-bar">
+                <div class="flight-progress-fill" style="width:${r.inAir ? 58 : (countdownLabel.includes('경과') ? 100 : 12)}%;"></div>
+                <div class="flight-progress-plane" style="left:${r.inAir ? 58 : (countdownLabel.includes('경과') ? 100 : 12)}%;">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+                </div>
+              </div>
+              <div class="row-between" style="font-size:0.72rem;color:var(--mute);font-weight:600;">
+                <span>${r.origin ? r.origin.iata : "출발"} ${r.depTime} (${r.depTz} UTC+${r.depOffset ?? 9})</span>
+                <span>${r.destination ? r.destination.iata : "도착"} ${r.arrTime} (${r.arrTz} UTC+${r.arrOffset ?? 8})</span>
+              </div>
+            </div>
+            <div style="font-size:0.74rem;color:var(--mute);margin-bottom:4px;">
+              ※ 정기 운항 스케줄 기준입니다. 기상·지연 변동은 아래 공식 링크에서 최종 확인하세요.
+            </div>
+          `
+          : `
+            <div class="time-grid tnum">
+              <div class="time-box">
+                <div class="time-kicker"><span>출발 날짜</span></div>
+                <div class="time-date">${depDateKr}</div>
+                <div class="time-big" style="font-size:1.1rem;color:var(--mute);margin-top:6px;">정기 시각 미등록</div>
+                <div class="time-term">아래 공식 링크로 즉시 확인</div>
+              </div>
+              <div class="time-box arr">
+                <div class="time-kicker"><span style="color:var(--accent);">도착 예정</span></div>
+                <div class="time-date">${depDateKr}</div>
+                <div class="time-big" style="font-size:1.1rem;color:var(--accent);margin-top:6px;">${liveEtaLabel || "공식 확인 필요"}</div>
+                <div class="time-term">내 스케줄에 직접 입력 가능</div>
+              </div>
+            </div>
+          `;
+
+        const liveMetrics = r.inAir && r.live
+          ? `
+            <div class="metrics-grid tnum">
+              <div class="apple-inset" style="text-align:center;padding:12px 8px;">
+                <div style="font-size:0.74rem;color:var(--mute);">고도</div>
+                <div style="font-size:0.96rem;font-weight:700;margin-top:2px;">${Math.round(r.live.altFt || 0).toLocaleString()} ft</div>
+              </div>
+              <div class="apple-inset" style="text-align:center;padding:12px 8px;">
+                <div style="font-size:0.74rem;color:var(--mute);">속도</div>
+                <div style="font-size:0.96rem;font-weight:700;margin-top:2px;">${Math.round(r.live.speedKmh || (r.live.speedKt ? r.live.speedKt * 1.852 : 0))} km/h</div>
+              </div>
+              <div class="apple-inset" style="text-align:center;padding:12px 8px;">
+                <div style="font-size:0.74rem;color:var(--mute);">남은 시간</div>
+                <div style="font-size:0.96rem;font-weight:700;margin-top:2px;color:var(--green);">${(r.eta && r.eta.remainingLabel) || liveEtaLabel || "계산 중"}</div>
+              </div>
+            </div>
+          `
+          : "";
+
+        area.innerHTML = `
+          <div class="row-between" style="flex-wrap:wrap;align-items:flex-start;">
+            <div>
+              <div class="row-wrap">
+                <span style="font-size:1.7rem;font-weight:800;letter-spacing:-0.03em;" class="tnum">${r.iata}</span>
+                <span style="font-size:0.85rem;font-weight:600;color:var(--mute);" class="tnum">${r.icao}</span>
+                ${statusPill}
+                ${signalNote}
+              </div>
+              <div class="subtext">${r.airlineKr} · ${r.airline}</div>
+            </div>
+            <button id="btnAddFromResult" type="button" class="btn btn-tinted btn-md">+ 스케줄 저장</button>
+          </div>
+
+          ${routeBoard}
+          ${scheduleBlock}
+          ${liveMetrics}
+
+          <div class="pass-divider"></div>
+
+          <div class="stack-sm">
+            <div style="font-size:0.75rem;font-weight:700;color:var(--mute);">${r.date} 공식 출도착 · 게이트 확인</div>
+            <div class="list-box">
+              <a href="${r.links.flightstats}" target="_blank" rel="noopener noreferrer" class="apple-row">
+                <span>FlightStats 날짜별 출도착 · 게이트</span>
+                <span style="color:var(--accent);font-size:0.84rem;" class="shrink-0">열기 ↗</span>
+              </a>
+              <a href="${r.links.fr24}" target="_blank" rel="noopener noreferrer" class="apple-row">
+                <span>Flightradar24 편명 스케줄표</span>
+                <span style="color:var(--accent);font-size:0.84rem;" class="shrink-0">열기 ↗</span>
+              </a>
+              <a href="${r.links.google}" target="_blank" rel="noopener noreferrer" class="apple-row">
+                <span>Google 실시간 항공 상태</span>
+                <span style="color:var(--accent);font-size:0.84rem;" class="shrink-0">열기 ↗</span>
+              </a>
+            </div>
+          </div>
+
+          ${(r.origin && r.destination) ? `
+            <div style="margin-top:14px;">
+              <button id="btnViewOnMap" type="button" class="btn btn-soft btn-full">위성 지도에서 항로 보기</button>
+            </div>
+          ` : ""}
+        `;
+
+        const addBtn = document.getElementById("btnAddFromResult");
+        if (addBtn) {
+          addBtn.addEventListener("click", () => {
+            const routeText = (r.origin && r.destination)
+              ? `${r.origin.city || r.origin.iata}(${r.origin.iata}) → ${r.destination.city || r.destination.iata}(${r.destination.iata})`
+              : "노선 확인";
+            const savedTime = r.arrTime
+              ? (r.arrTz === "PHT" ? r.arrTime : r.depTime || "15:00")
+              : "15:00";
+            const savedMemo = (r.depTime && r.arrTime)
+              ? `${r.depTerminal} ${r.depTime}(${r.depTz}) 출발 → ${r.arrTerminal} ${r.arrTime}(${r.arrTz})${r.arrDayOffset > 0 ? " +1일" : ""} 도착`
+              : r.airlineKr;
+            schedules.push({
+              id: "sch-" + Date.now(),
+              flight: r.iata,
+              date: r.date,
+              route: routeText,
+              timePht: savedTime,
+              terminal: r.arrTerminal || r.terminal || "터미널 확인",
+              memo: savedMemo,
+              originCoords: r.origin ? r.origin.coords : null,
+              destCoords: r.destination ? r.destination.coords : null
+            });
+            saveSchedules();
+            renderScheduleList();
+            showToast(`${r.iata} 일정이 내 스케줄에 저장되었습니다.`);
+          });
+        }
+        
+        const banner = document.getElementById("mapFlightBanner");
+        if (banner) {
+          if (r.origin && r.destination) {
+            banner.classList.remove("hidden");
+            const timeSummary = (r.depTime && r.arrTime)
+              ? `${r.depTime} ${r.depTz} → ${r.arrTime} ${r.arrTz}${r.arrDayOffset > 0 ? " (+1일)" : ""}`
+              : r.date;
+            banner.innerHTML = `<span>✈ <strong>${r.iata}</strong> · ${r.origin.iata} → ${r.destination.iata}</span><span style="color:var(--accent);">${timeSummary}</span>`;
+          } else {
+            banner.classList.add("hidden");
+          }
+        }
+
+        const mapBtn = document.getElementById("btnViewOnMap");
+        if (mapBtn) mapBtn.addEventListener("click", () => switchTab("map"));
+      }
+
+      function renderScheduleList() {
+        const list = document.getElementById("scheduleList");
+        schedules.sort((a, b) => (a.date + a.timePht).localeCompare(b.date + b.timePht));
+        syncCountBadges();
+
+        if (!schedules.length) {
+          list.innerHTML = `<div class="apple-card" style="text-align:center;padding:36px 20px;color:var(--mute);">등록된 비행 일정이 없습니다. 위에서 <strong>+ 일정 추가</strong>를 눌러보세요.</div>`;
+          return;
+        }
+
+        list.innerHTML = schedules.map((s) => {
+          const badge = dayDiffBadge(s.date);
+          const kst = phtToKst(s.timePht);
+          const links = buildOfficialLinks(s.flight, s.date);
+          return `
+            <div class="apple-card stack-sm" data-id="${s.id}">
+              <div class="row-between" style="flex-wrap:wrap;">
+                <div class="row-wrap">
+                  <span class="pill" style="${badge.style}">${badge.text}</span>
+                  <span style="font-size:0.84rem;color:var(--mute);font-weight:500;" class="tnum">${s.date}</span>
+                  <span style="font-size:1.2rem;font-weight:800;letter-spacing:-0.02em;" class="tnum">${s.flight}</span>
+                </div>
+                <span class="pill" style="background:var(--surface-2);color:var(--ink2);">${s.terminal}</span>
+              </div>
+
+              <div style="font-size:1rem;font-weight:700;">${s.route}</div>
+
+              <div class="apple-inset row-between tnum" style="flex-wrap:wrap;padding:12px 14px;">
+                <div style="font-size:0.86rem;font-weight:600;">
+                  <span style="color:var(--mute);">필리핀</span> <strong style="font-size:1.08rem;">${s.timePht}</strong>
+                  <span style="margin:0 8px;color:var(--hairline);">|</span>
+                  <span style="color:var(--mute);">한국</span> <strong style="font-size:1.08rem;color:var(--accent);">${kst}</strong>
+                </div>
+                <div class="row" style="gap:6px;">
+                  <button type="button" data-action="minus15" data-id="${s.id}" class="btn btn-soft btn-sm" style="background:var(--surface);">-15분</button>
+                  <button type="button" data-action="plus15" data-id="${s.id}" class="btn btn-soft btn-sm" style="background:var(--surface);">+15분</button>
+                </div>
+              </div>
+
+              ${s.memo ? `<div style="font-size:0.86rem;color:var(--mute);font-weight:500;">${s.memo}</div>` : ""}
+
+              <div class="row-wrap" style="padding-top:4px;">
+                <button type="button" data-action="lookup" data-id="${s.id}" class="btn btn-apple btn-md">실시간 조회</button>
+                <a href="${links.flightstats}" target="_blank" rel="noopener noreferrer" class="btn btn-tinted btn-md">공식 게이트 ↗</a>
+                <button type="button" data-action="tg" data-id="${s.id}" class="btn btn-soft btn-md">텔레그램 알림</button>
+                <button type="button" data-action="delete" data-id="${s.id}" class="btn btn-soft btn-md" style="margin-left:auto;color:var(--red);">삭제</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("scheduleList").addEventListener("click", async (e) => {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+        const idx = schedules.findIndex((x) => x.id === btn.dataset.id);
+        if (idx === -1) return;
+        const item = schedules[idx];
+        const action = btn.dataset.action;
+
+        if (action === "minus15") {
+          item.timePht = addMinutesToTime(item.timePht, -15);
+          saveSchedules();
+          renderScheduleList();
+          showToast(`${item.flight} 시각을 15분 앞당겼습니다.`);
+        } else if (action === "plus15") {
+          item.timePht = addMinutesToTime(item.timePht, 15);
+          saveSchedules();
+          renderScheduleList();
+          showToast(`${item.flight} 시각을 15분 지연 반영했습니다.`);
+        } else if (action === "delete") {
+          schedules.splice(idx, 1);
+          saveSchedules();
+          renderScheduleList();
+          showToast(`${item.flight} 일정이 삭제되었습니다.`);
+        } else if (action === "lookup") {
+          switchTab("search");
+          searchFlight(item.flight, item.date);
+        } else if (action === "tg") {
+          if (!navigator.onLine) {
+            showToast("오프라인 상태입니다. 신호가 연결되면 다시 눌러주세요.");
+            return;
+          }
+          const msg = `[SKY SCHEDULE]\n✈️ ${item.flight} (${item.date})\n• 구간: ${item.route}\n• 도착예정: PHT ${item.timePht} / KST ${phtToKst(item.timePht)}\n• 터미널: ${item.terminal}\n• 메모: ${item.memo || "-"}`;
+          try {
+            const r = await fetchWithTimeout("/api/alert", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ message: msg })
+            }, API_TIMEOUT_MS);
+            const d = await r.json();
+            showToast(d && d.sent ? `${item.flight} 텔레그램 알림이 발송되었습니다.` : "실서버에서 텔레그램 알림이 전송됩니다.");
+          } catch {
+            showToast("통신이 약해 전송하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+          }
+        }
+      });
+
+      const addBox = document.getElementById("addFormBox");
+      document.getElementById("toggleAddFormBtn").addEventListener("click", () => {
+        addBox.classList.toggle("hidden");
+        if (!document.getElementById("addDate").value) document.getElementById("addDate").value = todayStr();
+      });
+      document.getElementById("cancelAddBtn").addEventListener("click", () => addBox.classList.add("hidden"));
+      document.getElementById("saveScheduleBtn").addEventListener("click", () => {
+        const flight = normalizeCode(document.getElementById("addFlight").value);
+        const date = document.getElementById("addDate").value || todayStr();
+        const known = KNOWN_ROUTES[flight];
+        const route = document.getElementById("addRoute").value.trim() || (known ? `${known.origin.city}(${known.origin.iata}) → ${known.destination.city}(${known.destination.iata})` : "구간 미입력");
+        const timePht = document.getElementById("addTimePht").value || "15:00";
+        const terminal = document.getElementById("addTerminal").value;
+        const memo = document.getElementById("addMemo").value.trim();
+
+        if (!flight) { showToast("항공편명을 입력해 주세요."); return; }
+        schedules.push({
+          id: "sch-" + Date.now(),
+          flight, date, route, timePht, terminal, memo,
+          originCoords: known ? known.origin.coords : null,
+          destCoords: known ? known.destination.coords : null
+        });
+        saveSchedules();
+        renderScheduleList();
+        addBox.classList.add("hidden");
+        document.getElementById("addFlight").value = "";
+        document.getElementById("addRoute").value = "";
+        document.getElementById("addMemo").value = "";
+        showToast(`${flight} 일정이 저장되었습니다.`);
+      });
+
+      // Lazy-Load Leaflet ONLY when Map tab is opened (0 KB downloaded on initial boot!)
+      function ensureLeafletAndDraw() {
+        const container = document.getElementById("flightMap");
+        if (!navigator.onLine && typeof L === "undefined") {
+          const r = currentFlightResult;
+          container.innerHTML = `<div class="map-fallback"><div style="font-size:1.1rem;font-weight:800;">${r ? `${r.iata} (${(r.origin && r.origin.iata) || "출발"} → ${(r.destination && r.destination.iata) || "도착"})` : "오프라인 상태"}</div><div style="font-size:0.84rem;color:var(--mute);">현재 통신 신호가 없어 위성 지도를 불러올 수 없습니다.<br>신호가 돌아오면 지도가 자동으로 표시됩니다.</div></div>`;
+          return;
+        }
+        if (typeof L !== "undefined") {
+          initMapIfNeeded();
+          setTimeout(() => { if (map) map.invalidateSize(); drawCurrentRouteOnMap(); }, 80);
+          return;
+        }
+        if (leafletLoading) return;
+        leafletLoading = true;
+        const css = document.createElement("link");
+        css.rel = "stylesheet";
+        css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+        document.head.appendChild(css);
+
+        const js = document.createElement("script");
+        js.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+        js.onload = () => {
+          leafletLoading = false;
+          container.innerHTML = "";
+          initMapIfNeeded();
+          setTimeout(() => { if (map) map.invalidateSize(); drawCurrentRouteOnMap(); }, 80);
+        };
+        js.onerror = () => {
+          leafletLoading = false;
+          container.innerHTML = `<div class="map-fallback"><div style="font-weight:700;">신호가 약해 지도를 불러오지 못했습니다.</div><div style="font-size:0.82rem;color:var(--mute);">아래 공항 교통 링크를 바로 이용하실 수 있습니다.</div></div>`;
+        };
+        document.head.appendChild(js);
+      }
+
+      function initMapIfNeeded() {
+        if (map || typeof L === "undefined") return;
+        map = L.map("flightMap", { zoomControl: true }).setView([25.5, 124.5], 4);
+        satLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 17, attribution: "Esri World Imagery" });
+        topoLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", { maxZoom: 17, attribution: "Esri World Topo" });
+        satLayer.addTo(map);
+        routeGroup = L.layerGroup().addTo(map);
+      }
+
+      function drawCurrentRouteOnMap() {
+        if (!map || !routeGroup) return;
+        routeGroup.clearLayers();
+        const r = currentFlightResult;
+        const orig = (r && r.origin && r.origin.coords) || [128.938, 35.1795];
+        const dest = (r && r.destination && r.destination.coords) || [121.02, 14.5086];
+        const oLatLng = [orig[1], orig[0]];
+        const dLatLng = [dest[1], dest[0]];
+
+        L.circleMarker(oLatLng, { radius: 8, color: "#FFFFFF", weight: 2.5, fillColor: "#0071E3", fillOpacity: 1 })
+          .bindPopup(`출발: ${(r && r.origin && (r.origin.city || r.origin.iata)) || "PUS"}`)
+          .addTo(routeGroup);
+        L.circleMarker(dLatLng, { radius: 8, color: "#FFFFFF", weight: 2.5, fillColor: "#248A3D", fillOpacity: 1 })
+          .bindPopup(`도착: ${(r && r.destination && (r.destination.city || r.destination.iata)) || "MNL"}`)
+          .addTo(routeGroup);
+
+        const line = L.polyline([oLatLng, dLatLng], { color: "#0A84FF", weight: 3.5, dashArray: "8 6" }).addTo(routeGroup);
+        if (r && r.live && r.live.lat && r.live.lon) {
+          L.circleMarker([r.live.lat, r.live.lon], { radius: 9, color: "#FFFFFF", weight: 2.5, fillColor: "#FF3B30", fillOpacity: 1 })
+            .bindPopup(`${r.iata} 실시간 위치`)
+            .addTo(routeGroup);
+        }
+        map.fitBounds(line.getBounds(), { padding: [44, 44] });
+        document.getElementById("mapSubtitle").textContent = r
+          ? `${r.iata} (${r.date}) · ${(r.origin && r.origin.iata) || "출발"} → ${(r.destination && r.destination.iata) || "도착"}`
+          : "기본 항로 (PUS → MNL)";
+      }
+
+      document.getElementById("btnLayerSat").addEventListener("click", () => {
+        if (!map) return;
+        if (map.hasLayer(topoLayer)) map.removeLayer(topoLayer);
+        if (!map.hasLayer(satLayer)) satLayer.addTo(map);
+        document.getElementById("btnLayerSat").className = "btn btn-apple btn-sm";
+        document.getElementById("btnLayerSat").style.cssText = "";
+        document.getElementById("btnLayerTopo").className = "btn btn-soft btn-sm";
+        document.getElementById("btnLayerTopo").style.cssText = "border:none;background:transparent;";
+      });
+
+      document.getElementById("btnLayerTopo").addEventListener("click", () => {
+        if (!map) return;
+        if (map.hasLayer(satLayer)) map.removeLayer(satLayer);
+        if (!map.hasLayer(topoLayer)) topoLayer.addTo(map);
+        document.getElementById("btnLayerTopo").className = "btn btn-apple btn-sm";
+        document.getElementById("btnLayerTopo").style.cssText = "";
+        document.getElementById("btnLayerSat").className = "btn btn-soft btn-sm";
+        document.getElementById("btnLayerSat").style.cssText = "border:none;background:transparent;";
+      });
+
+      document.getElementById("searchBtn").addEventListener("click", () => {
+        searchFlight(document.getElementById("flightInput").value, document.getElementById("dateInput").value);
+      });
+      document.getElementById("flightInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.currentTarget.blur();
+          searchFlight(document.getElementById("flightInput").value, document.getElementById("dateInput").value);
+        }
+      });
+      document.getElementById("quickChips").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-code]");
+        if (btn) searchFlight(btn.dataset.code, document.getElementById("dateInput").value);
+      });
+
+      document.getElementById("dateInput").value = todayStr();
+
+      function offsetDateStr(days) {
+        const d = new Date();
+        d.setDate(d.getDate() + days);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+      function syncDateQuickPills(val) {
+        document.querySelectorAll("#dateQuickRow .date-pill").forEach((btn) => {
+          const off = Number(btn.dataset.offset);
+          btn.classList.toggle("active", offsetDateStr(off) === val);
+        });
+      }
+      const clearFlightBtn = document.getElementById("clearFlightBtn");
+      if (clearFlightBtn) {
+        clearFlightBtn.addEventListener("click", () => {
+          const fi = document.getElementById("flightInput");
+          if (fi) { fi.value = ""; fi.focus(); }
+        });
+      }
+      document.querySelectorAll("#dateQuickRow .date-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetDate = offsetDateStr(Number(btn.dataset.offset));
+          const di = document.getElementById("dateInput");
+          if (di) di.value = targetDate;
+          syncDateQuickPills(targetDate);
+          const curCode = document.getElementById("flightInput")?.value;
+          if (curCode && curCode.trim()) searchFlight(curCode, targetDate);
+        });
+      });
+      const dateInputEl = document.getElementById("dateInput");
+      if (dateInputEl) {
+        dateInputEl.addEventListener("change", (e) => {
+          syncDateQuickPills(e.target.value);
+          const curCode = document.getElementById("flightInput")?.value;
+          if (curCode && curCode.trim()) searchFlight(curCode, e.target.value);
+        });
+      }
+
+      syncDateQuickPills(todayStr());
+      document.getElementById("addDate").value = todayStr();
+      schedules = loadSchedules();
+      saveSchedules();
+      renderScheduleList();
+      searchFlight("PR 463", todayStr());
+    })();
+  </script>
+</body>
+</html>

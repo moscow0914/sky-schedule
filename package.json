@@ -1,0 +1,7 @@
+{
+  "name": "sky-schedule",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Apple-style senior-friendly standalone flight schedule & airport traffic PWA ($0/mo Vercel)"
+}
