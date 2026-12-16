@@ -1,0 +1,79 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build-apk.yml'
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Create Capacitor Android project
+        run: |
+          mkdir -p /tmp/cap-app/www
+          cp public/index.html /tmp/cap-app/www/index.html
+          cd /tmp/cap-app
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.moscow0914.skyschedule",
+            "appName": "SKY SCHEDULE",
+            "webDir": "www",
+            "server": {
+              "url": "https://sky-schedule-ebon.vercel.app",
+              "cleartext": false
+            },
+            "android": {
+              "backgroundColor": "#F5F5F7"
+            }
+          }
+          EOF
+
+          npx cap add android
+          npx cap sync android
+
+      - name: Apply SKY SCHEDULE app icon
+        run: |
+          RES_DIR="/tmp/cap-app/android/app/src/main/res"
+          rm -rf "$RES_DIR/mipmap-anydpi-v26"
+          for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+            mkdir -p "$RES_DIR/$dir"
+            cp public/icon-512.png "$RES_DIR/$dir/ic_launcher.png"
+            cp public/icon-512.png "$RES_DIR/$dir/ic_launcher_round.png"
+          done
+
+      - name: Build Android APK with Gradle
+        working-directory: /tmp/cap-app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Prepare APK file
+        run: |
+          cp /tmp/cap-app/android/app/build/outputs/apk/debug/app-debug.apk ./SKY-SCHEDULE.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SKY-SCHEDULE-APK
+          path: SKY-SCHEDULE.apk
+          retention-days: 30
