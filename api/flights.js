@@ -165,14 +165,17 @@ function formatEta(minutesRemaining) {
 const IATA_TO_ICAO = {
   KE: "KAL", OZ: "AAR", LJ: "JNA", "7C": "JJA", TW: "TWB", BX: "ABL", ZE: "ESR", RS: "ASV", YP: "APZ",
   PR: "PAL", "5J": "CEB", Z2: "APG", DG: "SRQ", "2P": "GAP",
+  NH: "ANA", JL: "JAL", MM: "APJ", ZG: "TZP", BC: "SKY",
+  SQ: "SIA", TR: "TGW", CX: "CPA", HX: "CRK", UO: "HKE", BR: "EVA", CI: "CAL", JX: "SJX",
+  VN: "HVN", VJ: "VJC", TG: "THA", MH: "MAS", AK: "AXM", D7: "XAX", GA: "GIA", ID: "BTK",
+  CA: "CCA", MU: "CES", CZ: "CSN", HU: "CHH", MF: "CXA", ZH: "CSZ", FM: "CSH",
+  QR: "QTR", EK: "UAE", EY: "ETD", TK: "THY", SV: "SVA", FZ: "FDB", WY: "OMA",
+  LH: "DLH", AF: "AFR", KL: "KLM", BA: "BAW", LX: "SWR", AY: "FIN", IB: "IBE", AZ: "ITY", LO: "LOT", SK: "SAS", OS: "AUA", TP: "TAP", FR: "RYR", U2: "EZY",
+  UA: "UAL", DL: "DAL", AA: "AAL", AC: "ACA", WN: "SWA", B6: "JBU", AS: "ASA", HA: "HAL",
+  QF: "QFA", NZ: "ANZ", VA: "VOZ", JQ: "JST",
+  LA: "LAN", AM: "AMX", AV: "AVA", CM: "CMP",
   SU: "AFL", S7: "SBI", U6: "SVR", DP: "PBD", UT: "UTA", FV: "SDM",
-  NH: "ANA", JL: "JAL", MM: "APJ", ZIP: "TZP",
-  SQ: "SIA", TR: "TGW", CX: "CPA", HX: "CRK", BR: "EVA", CI: "CAL", JX: "SJX",
-  VN: "HVN", VJ: "VJC", TG: "THA", MH: "MAS", AK: "AXM", GA: "GIA",
-  QR: "QTR", EK: "UAE", EY: "ETD", TK: "THY", SV: "SVA",
-  LH: "DLH", AF: "AFR", KL: "KLM", BA: "BAW", LX: "SWR", AY: "FIN",
-  UA: "UAL", DL: "DAL", AA: "AAL", AC: "ACA", QF: "QFA",
-  CA: "CCA", MU: "CES", CZ: "CSN", HU: "CHH"
+  AI: "AIC", "6E": "IGO", ET: "ETH", SA: "SAA", MS: "MSR"
 };
 
 function normalizeToIcaoCallsign(raw) {

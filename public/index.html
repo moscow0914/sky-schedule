@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>SKY SCHEDULE — 비행기 전용 스케줄</title>
+    <meta property="og:type" content="website" />
+  <meta property="og:title" content="SKY SCHEDULE — 전세계 항공편 실시간 스케줄" />
+  <meta property="og:description" content="전세계 항공편 출도착 날짜·예정 시각·터미널·위성 항로를 약한 신호에서도 1초 만에 확인하세요." />
+  <meta property="og:image" content="/icon-512.png" />
+  <title>SKY SCHEDULE — 전세계 항공편 스케줄</title>
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
@@ -631,6 +635,150 @@
       font-weight: 700;
     }
 
+  
+    .refresh-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--mute);
+      margin-top: 10px;
+    }
+    .refresh-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mini-pill-btn {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--sep);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .mini-pill-btn.on {
+      background: var(--green-bg);
+      color: var(--green);
+      border-color: rgba(52, 199, 89, 0.35);
+    }
+    .share-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .share-btn {
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--sep);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .share-btn:active { transform: scale(0.98); }
+    .share-btn.kakao {
+      background: #FEE500;
+      color: #191600;
+      border-color: #F5DC00;
+    }
+    .share-btn.whatsapp {
+      background: #25D366;
+      color: #FFFFFF;
+      border-color: #20BD5A;
+    }
+    .route-scope-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .scope-tabs {
+      display: inline-flex;
+      gap: 4px;
+      background: var(--surface-2);
+      padding: 3px;
+      border-radius: 10px;
+    }
+    .scope-tab {
+      border: 0;
+      background: transparent;
+      color: var(--mute);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .scope-tab.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+  
+    .airport-map-pill {
+      background: rgba(255, 255, 255, 0.94);
+      color: #1D1D1F;
+      border: 1.5px solid rgba(0, 113, 227, 0.35);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+      letter-spacing: -0.01em;
+    }
+    .airport-map-pill.dest {
+      border-color: rgba(52, 199, 89, 0.55);
+    }
+    .plane-map-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
+    }
+
+  
+    .share-btn.telegram {
+      background: #229ED9;
+      color: #FFFFFF;
+      border-color: #1D8EC4;
+      grid-column: 1 / -1;
+    }
+    .toast-undo-btn {
+      margin-left: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 0;
+      background: #0A84FF;
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
   </style>
 </head>
 <body>
@@ -648,7 +796,7 @@
         </div>
         <div class="grow">
           <div class="brand-title">SKY SCHEDULE</div>
-          <div class="brand-sub">비행기 전용 스케줄</div>
+          <div class="brand-sub">전세계 항공편 스케줄</div>
         </div>
       </div>
 
@@ -684,7 +832,7 @@
       <div class="apple-card stack">
         <div>
           <h1>항공편 조회</h1>
-          <p class="subtext">편명과 날짜를 선택하면 약한 신호에서도 빠르게 항로와 출도착 정보를 확인합니다.</p>
+          <p class="subtext">전세계 모든 항공사 편명(예: PR463, KE017, EK333, JL006)을 입력해 출도착 시각과 항로를 확인합니다.</p>
         </div>
 
         <div class="search-grid">
@@ -712,7 +860,13 @@
         </div>
 
         <div class="stack-sm">
-          <div class="label" style="margin-bottom:0;">자주 찾는 한국 ↔ 필리핀 편명</div>
+          <div class="route-scope-row">
+            <div class="label" style="margin-bottom:0;">인기 항공편 빠른 조회</div>
+            <div class="scope-tabs" id="routeScopeTabs">
+              <button type="button" class="scope-tab active" data-scope="krph">한국 ↔ 필리핀</button>
+              <button type="button" class="scope-tab" data-scope="global">전세계 주요 노선</button>
+            </div>
+          </div>
           <div id="quickChips" class="chip-scroll">
             <button type="button" data-code="PR 463" class="btn btn-soft chip tnum">PR 463 · 김해→마닐라</button>
             <button type="button" data-code="KE 621" class="btn btn-soft chip tnum">KE 621 · 인천→마닐라</button>
@@ -721,6 +875,19 @@
             <button type="button" data-code="KE 622" class="btn btn-soft chip tnum">KE 622 · 마닐라→인천</button>
             <button type="button" data-code="PR 468" class="btn btn-soft chip tnum">PR 468 · 마닐라→인천</button>
             <button type="button" data-code="BX 711" class="btn btn-soft chip tnum">BX 711 · 김해→세부</button>
+          </div>
+          <div id="quickChipsGlobal" class="chip-scroll hidden">
+            <button type="button" data-code="KE 017" class="btn btn-soft chip tnum">KE 017 · 인천→LA</button>
+            <button type="button" data-code="EK 333" class="btn btn-soft chip tnum">EK 333 · 마닐라→두바이</button>
+            <button type="button" data-code="SQ 919" class="btn btn-soft chip tnum">SQ 919 · 마닐라→싱가포르</button>
+            <button type="button" data-code="JL 006" class="btn btn-soft chip tnum">JL 006 · 도쿄→뉴욕</button>
+            <button type="button" data-code="LH 713" class="btn btn-soft chip tnum">LH 713 · 인천→프랑크푸르트</button>
+            <button type="button" data-code="AF 264" class="btn btn-soft chip tnum">AF 264 · 파리→인천</button>
+            <button type="button" data-code="QF 020" class="btn btn-soft chip tnum">QF 020 · 마닐라→시드니</button>
+          </div>
+          <div id="recentSearchWrap" class="hidden" style="margin-top:4px;">
+            <div class="label" style="margin-bottom:4px;">최근 검색한 편명</div>
+            <div id="recentChips" class="chip-scroll"></div>
           </div>
         </div>
       </div>
@@ -798,9 +965,13 @@
             <h2>항공 노선 지도</h2>
             <p id="mapSubtitle" class="subtext">지도 탭을 열 때만 데이터를 사용해 통신량을 아낍니다.</p>
           </div>
-          <div class="row" style="background:var(--surface-2);padding:4px;border-radius:999px;gap:4px;">
-            <button id="btnLayerSat" type="button" class="btn btn-apple btn-sm">위성</button>
-            <button id="btnLayerTopo" type="button" class="btn btn-soft btn-sm" style="border:none;background:transparent;">지도</button>
+          <div class="row-wrap" style="gap:6px;">
+            <div class="row" style="background:var(--surface-2);padding:4px;border-radius:999px;gap:3px;">
+              <button id="btnLayerSat" type="button" class="btn btn-apple btn-sm">위성 하이브리드</button>
+              <button id="btnLayerDark" type="button" class="btn btn-soft btn-sm" style="border:none;background:transparent;">다크 레이더</button>
+              <button id="btnLayerTopo" type="button" class="btn btn-soft btn-sm" style="border:none;background:transparent;">도로 지도</button>
+            </div>
+            <button id="btnFitRoute" type="button" class="btn btn-tinted btn-sm">항로 맞춤</button>
           </div>
         </div>
         <div id="mapFlightBanner" class="map-flight-banner hidden tnum"></div>
@@ -1020,7 +1191,51 @@
         LJ: { name: "Jin Air", kr: "진에어", icao: "JNA" },
         "7C": { name: "Jeju Air", kr: "제주항공", icao: "JJA" },
         TW: { name: "T'way Air", kr: "티웨이항공", icao: "TWB" },
-        Z2: { name: "Philippines AirAsia", kr: "에어아시아", icao: "APG" }
+        ZE: { name: "Eastar Jet", kr: "이스타항공", icao: "ESR" },
+        RS: { name: "Air Seoul", kr: "에어서울", icao: "ASV" },
+        YP: { name: "Air Premia", kr: "에어프레미아", icao: "APZ" },
+        Z2: { name: "Philippines AirAsia", kr: "에어아시아", icao: "APG" },
+        NH: { name: "ANA All Nippon Airways", kr: "전일본공수(ANA)", icao: "ANA" },
+        JL: { name: "Japan Airlines", kr: "일본항공(JAL)", icao: "JAL" },
+        MM: { name: "Peach Aviation", kr: "피치항공", icao: "APJ" },
+        SQ: { name: "Singapore Airlines", kr: "싱가포르항공", icao: "SIA" },
+        TR: { name: "Scoot", kr: "스쿠트항공", icao: "TGW" },
+        CX: { name: "Cathay Pacific", kr: "캐세이퍼시픽", icao: "CPA" },
+        BR: { name: "EVA Air", kr: "에바항공", icao: "EVA" },
+        CI: { name: "China Airlines", kr: "중화항공", icao: "CAL" },
+        JX: { name: "STARLUX Airlines", kr: "스타룩스항공", icao: "SJX" },
+        VN: { name: "Vietnam Airlines", kr: "베트남항공", icao: "HVN" },
+        VJ: { name: "VietJet Air", kr: "비엣젯항공", icao: "VJC" },
+        TG: { name: "Thai Airways", kr: "타이항공", icao: "THA" },
+        MH: { name: "Malaysia Airlines", kr: "말레이시아항공", icao: "MAS" },
+        AK: { name: "AirAsia", kr: "에어아시아", icao: "AXM" },
+        GA: { name: "Garuda Indonesia", kr: "가루다인도네시아", icao: "GIA" },
+        CA: { name: "Air China", kr: "중국국제항공", icao: "CCA" },
+        MU: { name: "China Eastern", kr: "중국동방항공", icao: "CES" },
+        CZ: { name: "China Southern", kr: "중국남방항공", icao: "CSN" },
+        EK: { name: "Emirates", kr: "에미레이트항공", icao: "UAE" },
+        QR: { name: "Qatar Airways", kr: "카타르항공", icao: "QTR" },
+        EY: { name: "Etihad Airways", kr: "에티하드항공", icao: "ETD" },
+        TK: { name: "Turkish Airlines", kr: "터키항공", icao: "THY" },
+        SV: { name: "Saudia", kr: "사우디아항공", icao: "SVA" },
+        LH: { name: "Lufthansa", kr: "루프트한자", icao: "DLH" },
+        AF: { name: "Air France", kr: "에어프랑스", icao: "AFR" },
+        KL: { name: "KLM Royal Dutch", kr: "KLM 네덜란드항공", icao: "KLM" },
+        BA: { name: "British Airways", kr: "영국항공", icao: "BAW" },
+        LX: { name: "SWISS", kr: "스위스항공", icao: "SWR" },
+        AY: { name: "Finnair", kr: "핀에어", icao: "FIN" },
+        IB: { name: "Iberia", kr: "이베리아항공", icao: "IBE" },
+        LO: { name: "LOT Polish", kr: "LOT 폴란드항공", icao: "LOT" },
+        UA: { name: "United Airlines", kr: "유나이티드항공", icao: "UAL" },
+        DL: { name: "Delta Air Lines", kr: "델타항공", icao: "DAL" },
+        AA: { name: "American Airlines", kr: "아메리칸항공", icao: "AAL" },
+        AC: { name: "Air Canada", kr: "에어캐나다", icao: "ACA" },
+        QF: { name: "Qantas", kr: "콴타스항공", icao: "QFA" },
+        NZ: { name: "Air New Zealand", kr: "에어뉴질랜드", icao: "ANZ" },
+        SU: { name: "Aeroflot", kr: "아에로플로트", icao: "AFL" },
+        S7: { name: "S7 Airlines", kr: "S7 항공", icao: "SBI" },
+        AI: { name: "Air India", kr: "에어인디아", icao: "AIC" },
+        ET: { name: "Ethiopian Airlines", kr: "에티오피아항공", icao: "ETH" }
       };
 
       function todayStr() {
@@ -1045,12 +1260,45 @@
         };
       }
 
-      function showToast(msg) {
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function addDaysYmd(dateStr, addDays = 0) {
+        if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return (dateStr || todayStr()).replace(/-/g, "");
+        const [y, m, d] = dateStr.split("-").map(Number);
+        const dt = new Date(Date.UTC(y, m - 1, d + (addDays || 0)));
+        return `${dt.getUTCFullYear()}${String(dt.getUTCMonth() + 1).padStart(2, "0")}${String(dt.getUTCDate()).padStart(2, "0")}`;
+      }
+
+      let searchSeq = 0;
+      let lastDeletedBackup = null;
+
+      function showToast(msg, opts) {
         const el = document.getElementById("toast");
-        el.textContent = msg;
+        el.innerHTML = "";
+        const span = document.createElement("span");
+        span.textContent = msg;
+        el.appendChild(span);
+        if (opts && typeof opts.onUndo === "function") {
+          const undoBtn = document.createElement("button");
+          undoBtn.type = "button";
+          undoBtn.className = "toast-undo-btn";
+          undoBtn.textContent = "실행 취소";
+          undoBtn.addEventListener("click", () => {
+            opts.onUndo();
+            el.classList.remove("show");
+          });
+          el.appendChild(undoBtn);
+        }
         el.classList.add("show");
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+        showToast._t = setTimeout(() => el.classList.remove("show"), (opts && opts.duration) || 2800);
       }
 
       function updateClocks() {
@@ -1235,10 +1483,268 @@
       }
 
       // Instant Optimistic Search + 4.5s Timeout Live Refresh (Never Hangs on Weak Signal)
-      async function searchFlight(codeInput, dateInputVal) {
+      
+      const RECENT_KEY = "sky_recent_flights_v1";
+      let autoRefreshEnabled = true;
+      let autoRefreshTimer = null;
+      let lastRefreshedAt = Date.now();
+
+      function saveRecentFlight(code) {
+        try {
+          const clean = normalizeCode(code);
+          if (!clean) return;
+          let arr = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+          arr = [clean, ...arr.filter((x) => x !== clean)].slice(0, 6);
+          localStorage.setItem(RECENT_KEY, JSON.stringify(arr));
+          renderRecentChips();
+        } catch {}
+      }
+
+      function renderRecentChips() {
+        const wrap = document.getElementById("recentSearchWrap");
+        const box = document.getElementById("recentChips");
+        if (!wrap || !box) return;
+        let arr = [];
+        try { arr = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]"); } catch {}
+        if (!arr.length) { wrap.classList.add("hidden"); return; }
+        wrap.classList.remove("hidden");
+        box.innerHTML = arr.map((c) => `<button type="button" data-code="${c}" class="btn btn-soft chip tnum">${c}</button>`).join("");
+        box.querySelectorAll("button").forEach((b) => {
+          b.addEventListener("click", () => searchFlight(b.dataset.code, document.getElementById("dateInput").value));
+        });
+      }
+
+      function buildDeepLink(r) {
+        try {
+          const base = window.location.protocol.startsWith("http")
+            ? `${window.location.origin}${window.location.pathname}`
+            : "https://sky-schedule.vercel.app/";
+          return `${base}?flight=${encodeURIComponent(r.iata)}&date=${encodeURIComponent(r.date)}`;
+        } catch {
+          return "";
+        }
+      }
+
+      function buildKoreanShareText(r) {
+        const depDateKr = formatKrDate(r.date, 0);
+        const arrDateKr = formatKrDate(r.date, r.arrDayOffset || 0);
+        const routeLine = (r.origin && r.destination)
+          ? `${r.origin.city || r.origin.iata}(${r.origin.iata}) ➔ ${r.destination.city || r.destination.iata}(${r.destination.iata})`
+          : "국제선 노선";
+        const depLine = r.depTime ? `${depDateKr} ${r.depTime} ${r.depTz} (${r.depTerminal})` : `${depDateKr} (공식 시각 확인)`;
+        const arrLine = r.arrTime ? `${arrDateKr} ${r.arrTime} ${r.arrTz}${r.arrDayOffset > 0 ? " +1일" : ""} (${r.arrTerminal})` : "공식 도착 확인";
+        const statusTxt = r.inAir ? "🟢 현재 비행 중" : "🔵 운항 예정";
+        const link = buildDeepLink(r);
+        return [
+          `✈️ [SKY SCHEDULE 항공편 안내]`,
+          `━━━━━━━━━━━━━━━`,
+          `• 편명: ${r.iata} (${r.airlineKr})`,
+          `• 상태: ${statusTxt}`,
+          `• 구간: ${routeLine}`,
+          `• 출발: ${depLine}`,
+          `• 도착: ${arrLine}`,
+          r.durationText ? `• 비행: 약 ${r.durationText}` : "",
+          `━━━━━━━━━━━━━━━`,
+          `🔎 실시간 확인: ${link || r.links.flightstats}`
+        ].filter(Boolean).join("\n");
+      }
+
+      function buildWhatsappEnglishText(r) {
+        const routeLine = (r.origin && r.destination)
+          ? `${r.origin.iata} -> ${r.destination.iata}`
+          : r.iata;
+        const depLine = r.depTime ? `${r.date} ${r.depTime} ${r.depTz} (${r.depTerminal})` : r.date;
+        const arrLine = r.arrTime ? `${r.arrTime} ${r.arrTz}${r.arrDayOffset > 0 ? " (+1d)" : ""} (${r.arrTerminal})` : "Check live status";
+        const isNaia = r.destination && r.destination.iata === "MNL";
+        const pickupLink = isNaia
+          ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.arrTerminal || "NAIA Terminal 1 Manila")}`
+          : "";
+        const link = buildDeepLink(r);
+        return [
+          `✈️ *FLIGHT SCHEDULE — ${r.iata}*`,
+          `Airline: ${r.airline}`,
+          `Route: *${routeLine}*`,
+          `Departure: ${depLine}`,
+          `Est. Arrival: *${arrLine}*`,
+          r.durationText ? `Duration: ${r.durationText}` : "",
+          pickupLink ? `📍 Airport Pickup Map: ${pickupLink}` : "",
+          `🔎 Live Tracker: ${link || r.links.flightstats}`
+        ].filter(Boolean).join("\n");
+      }
+
+      async function copyTextFallback(text) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch {}
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          return true;
+        } catch { return false; }
+      }
+
+      function downloadBoardingPassPng(r) {
+        const canvas = document.createElement("canvas");
+        canvas.width = 960;
+        canvas.height = 540;
+        const ctx = canvas.getContext("2d");
+
+        // Background card
+        ctx.fillStyle = "#F5F5F7";
+        ctx.fillRect(0, 0, 960, 540);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.roundRect(28, 28, 904, 484, 28);
+        ctx.fill();
+
+        // Top Apple-blue accent strip
+        ctx.fillStyle = "#0071E3";
+        ctx.beginPath();
+        ctx.roundRect(28, 28, 904, 96, [28, 28, 0, 0]);
+        ctx.fill();
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "800 34px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(`SKY SCHEDULE  ·  ${r.iata}`, 64, 86);
+        ctx.font = "600 22px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(`${r.airlineKr} · ${r.date}`, 896, 84);
+        ctx.textAlign = "left";
+
+        // Route IATA
+        const origCode = (r.origin && r.origin.iata) || "DEP";
+        const destCode = (r.destination && r.destination.iata) || "ARR";
+        ctx.fillStyle = "#1D1D1F";
+        ctx.font = "800 68px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(origCode, 64, 214);
+        ctx.textAlign = "right";
+        ctx.fillText(destCode, 896, 214);
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#0071E3";
+        ctx.font = "700 32px sans-serif";
+        ctx.fillText("✈", 480, 200);
+        ctx.strokeStyle = "#D2D2D7";
+        ctx.setLineDash([8, 8]);
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(230, 192);
+        ctx.lineTo(445, 192);
+        ctx.moveTo(515, 192);
+        ctx.lineTo(730, 192);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // City names
+        ctx.fillStyle = "#6E6E73";
+        ctx.font = "600 22px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText((r.origin && r.origin.city) || "", 64, 250);
+        ctx.textAlign = "right";
+        ctx.fillText((r.destination && r.destination.city) || "", 896, 250);
+
+        // Two time boxes
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#F5F5F7";
+        ctx.beginPath(); ctx.roundRect(64, 286, 400, 174, 18); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(496, 286, 400, 174, 18); ctx.fill();
+
+        const depDateKr = formatKrDate(r.date, 0);
+        const arrDateKr = formatKrDate(r.date, r.arrDayOffset || 0);
+        ctx.fillStyle = "#6E6E73"; ctx.font = "700 18px sans-serif";
+        ctx.fillText("출발 예정", 88, 322);
+        ctx.fillStyle = "#0071E3";
+        ctx.fillText(r.arrDayOffset > 0 ? "도착 예정 (+1일)" : "도착 예정", 520, 322);
+
+        ctx.fillStyle = "#1D1D1F"; ctx.font = "700 22px sans-serif";
+        ctx.fillText(depDateKr, 88, 356);
+        ctx.fillText(arrDateKr, 520, 356);
+
+        ctx.font = "800 44px -apple-system, sans-serif";
+        ctx.fillText(r.depTime ? `${r.depTime} ${r.depTz}` : "공식 확인", 88, 412);
+        ctx.fillStyle = "#0071E3";
+        ctx.fillText(r.arrTime ? `${r.arrTime} ${r.arrTz}` : "공식 확인", 520, 412);
+
+        ctx.fillStyle = "#48484A"; ctx.font = "600 19px sans-serif";
+        ctx.fillText(r.depTerminal || "", 88, 444);
+        ctx.fillText(r.arrTerminal || "", 520, 444);
+
+        const a = document.createElement("a");
+        a.href = canvas.toDataURL("image/png");
+        a.download = `SKY_SCHEDULE_${r.iata}_${r.date}.png`;
+        a.click();
+        showToast("보딩패스 이미지가 저장되었습니다. 카톡/WhatsApp으로 바로 보내세요!");
+      }
+
+      function downloadCalendarIcs(r) {
+        const ymd = addDaysYmd(r.date || todayStr(), 0);
+        const endYmd = addDaysYmd(r.date || todayStr(), r.arrDayOffset || 0);
+        const depHHMM = (r.depTime || "09:00").replace(":", "") + "00";
+        const arrHHMM = (r.arrTime || "13:00").replace(":", "") + "00";
+        const summary = `${r.iata} ${(r.origin && r.origin.iata) || ""}→${(r.destination && r.destination.iata) || ""} (${r.airlineKr})`;
+        const desc = `출발: ${r.depTerminal || ""} ${r.depTime || ""} ${r.depTz || ""}\n도착: ${r.arrTerminal || ""} ${r.arrTime || ""} ${r.arrTz || ""}`;
+        const ics = [
+          "BEGIN:VCALENDAR",
+          "VERSION:2.0",
+          "PRODID:-//SKY SCHEDULE//KR",
+          "BEGIN:VEVENT",
+          `UID:${r.iata}-${ymd}@sky-schedule`,
+          `DTSTART:${ymd}T${depHHMM}`,
+          `DTEND:${endYmd}T${arrHHMM}`,
+          `SUMMARY:${summary}`,
+          `LOCATION:${r.arrTerminal || ""}`,
+          `DESCRIPTION:${desc}`,
+          "END:VEVENT",
+          "END:VCALENDAR"
+        ].join("\r\n");
+        const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${r.iata}_${r.date}.ics`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast(r.arrDayOffset > 0 ? "캘린더 일정(.ics)이 저장되었습니다. (익일 도착 자동 반영)" : "캘린더 일정(.ics)이 저장되었습니다.");
+      }
+
+      function scheduleAutoRefresh() {
+        clearInterval(autoRefreshTimer);
+        if (!autoRefreshEnabled) return;
+        const intervalMs = (currentFlightResult && currentFlightResult.inAir) ? 60000 : 180000;
+        autoRefreshTimer = setInterval(() => {
+          if (document.visibilityState !== "visible" || !navigator.onLine || !currentFlightResult) return;
+          searchFlight(currentFlightResult.iata, currentFlightResult.date, { silent: true });
+        }, intervalMs);
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && autoRefreshEnabled && navigator.onLine && currentFlightResult) {
+          if (Date.now() - lastRefreshedAt > 45000) {
+            searchFlight(currentFlightResult.iata, currentFlightResult.date, { silent: true });
+          }
+        }
+      });
+
+      async function searchFlight(codeInput, dateInputVal, opts) {
         const code = normalizeCode(codeInput);
         const dateStr = dateInputVal || todayStr();
-        if (!code) { showToast("항공편명을 입력해 주세요."); return; }
+        if (!code) {
+          showToast("항공편명을 입력해 주세요. (예: PR463)");
+          const fi = document.getElementById("flightInput");
+          if (fi) fi.focus();
+          return;
+        }
+        const mySeq = ++searchSeq;
+        if (!(opts && opts.silent)) saveRecentFlight(code);
+        lastRefreshedAt = Date.now();
         document.getElementById("flightInput").value = code;
         document.getElementById("dateInput").value = dateStr;
 
@@ -1253,16 +1759,21 @@
 
         try {
           const resp = await fetchWithTimeout(`/api/flights?callsign=${encodeURIComponent(code)}&date=${encodeURIComponent(dateStr)}`, {}, API_TIMEOUT_MS);
+          if (mySeq !== searchSeq) return;
           if (resp.ok) {
             const json = await resp.json();
+            if (mySeq !== searchSeq) return;
             if (json && (json.callsign || json.iataCode)) {
               const fresh = buildResult(code, dateStr, json, "live");
               writeFlightCache(cacheKey, fresh);
               currentFlightResult = fresh;
+              lastRefreshedAt = Date.now();
               renderSearchResult(fresh);
+              scheduleAutoRefresh();
             }
           }
         } catch {
+          if (mySeq !== searchSeq) return;
           const fallback = { ...immediate, sourceMode: "weak_signal" };
           currentFlightResult = fallback;
           renderSearchResult(fallback);
@@ -1406,12 +1917,28 @@
               </div>
               <div class="subtext">${r.airlineKr} · ${r.airline}</div>
             </div>
-            <button id="btnAddFromResult" type="button" class="btn btn-tinted btn-md">+ 스케줄 저장</button>
+            <button id="btnAddFromResult" type="button" class="btn ${schedules.some((x) => normalizeCode(x.flight) === normalizeCode(r.iata) && x.date === r.date) ? "btn-soft" : "btn-tinted"} btn-md">${schedules.some((x) => normalizeCode(x.flight) === normalizeCode(r.iata) && x.date === r.date) ? "✓ 저장됨" : "+ 스케줄 저장"}</button>
           </div>
 
           ${routeBoard}
           ${scheduleBlock}
           ${liveMetrics}
+
+                    <div class="refresh-bar tnum">
+            <span id="refreshStatusText">자동 갱신 ${autoRefreshEnabled ? (r.inAir ? "ON (60초)" : "ON (3분)") : "OFF"} · 방금 전 확인</span>
+            <div class="refresh-actions">
+              <button id="btnManualRefresh" type="button" class="mini-pill-btn">↻ 새로고침</button>
+              <button id="btnToggleAutoRefresh" type="button" class="mini-pill-btn ${autoRefreshEnabled ? "on" : ""}">자동 ${autoRefreshEnabled ? "ON" : "OFF"}</button>
+            </div>
+          </div>
+
+          <div class="share-grid">
+            <button id="btnShareKakao" type="button" class="share-btn kakao">💬 카톡 공유 (한글)</button>
+            <a id="btnShareWhatsapp" href="https://wa.me/?text=${encodeURIComponent(buildWhatsappEnglishText(r))}" target="_blank" rel="noopener noreferrer" class="share-btn whatsapp">🟢 WhatsApp (영문)</a>
+            <button id="btnSaveCardPng" type="button" class="share-btn">🖼 보딩패스 이미지</button>
+            <button id="btnSaveIcs" type="button" class="share-btn">📅 캘린더 등록</button>
+            <button id="btnShareTelegram" type="button" class="share-btn telegram">✈️ 텔레그램 즉시 전송</button>
+          </div>
 
           <div class="pass-divider"></div>
 
@@ -1440,9 +1967,73 @@
           ` : ""}
         `;
 
+        
+        const refBtn = document.getElementById("btnManualRefresh");
+        if (refBtn) refBtn.addEventListener("click", () => {
+          showToast("최신 항공편 정보를 불러오는 중...");
+          searchFlight(r.iata, r.date);
+        });
+        const autoBtn = document.getElementById("btnToggleAutoRefresh");
+        if (autoBtn) autoBtn.addEventListener("click", () => {
+          autoRefreshEnabled = !autoRefreshEnabled;
+          scheduleAutoRefresh();
+          renderSearchResult(r);
+          showToast(autoRefreshEnabled ? "자동 새로고침이 켜졌습니다." : "자동 새로고침이 꺼졌습니다.");
+        });
+        const kakaoBtn = document.getElementById("btnShareKakao");
+        if (kakaoBtn) kakaoBtn.addEventListener("click", async () => {
+          const text = buildKoreanShareText(r);
+          if (navigator.share) {
+            try {
+              await navigator.share({ title: `SKY SCHEDULE · ${r.iata}`, text });
+              return;
+            } catch {}
+          }
+          const ok = await copyTextFallback(text);
+          showToast(ok ? "카톡 공유용 템플릿이 복사되었습니다. 대화방에 붙여넣으세요!" : "복사에 실패했습니다.");
+        });
+        const pngBtn = document.getElementById("btnSaveCardPng");
+        if (pngBtn) pngBtn.addEventListener("click", () => downloadBoardingPassPng(r));
+        const icsBtn = document.getElementById("btnSaveIcs");
+        if (icsBtn) icsBtn.addEventListener("click", () => downloadCalendarIcs(r));
+
+        const tgShareBtn = document.getElementById("btnShareTelegram");
+        if (tgShareBtn) tgShareBtn.addEventListener("click", async () => {
+          if (!navigator.onLine) {
+            showToast("오프라인 상태입니다. 신호가 연결되면 다시 눌러주세요.");
+            return;
+          }
+          tgShareBtn.disabled = true;
+          const origLabel = tgShareBtn.textContent;
+          tgShareBtn.textContent = "전송 중...";
+          try {
+            const resp = await fetchWithTimeout("/api/alert", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ message: buildKoreanShareText(r) })
+            }, API_TIMEOUT_MS);
+            const data = await resp.json();
+            if (data && data.sent) {
+              showToast(`${r.iata} 보딩패스가 텔레그램으로 전송되었습니다!`);
+            } else {
+              showToast((data && data.hint) || "Vercel에 텔레그램 환경변수를 등록해 주세요.");
+            }
+          } catch {
+            showToast("텔레그램 전송 시간이 초과되었습니다. 잠시 후 다시 시도해 주세요.");
+          } finally {
+            tgShareBtn.disabled = false;
+            tgShareBtn.textContent = origLabel;
+          }
+        });
+
+
         const addBtn = document.getElementById("btnAddFromResult");
         if (addBtn) {
           addBtn.addEventListener("click", () => {
+            if (schedules.some((x) => normalizeCode(x.flight) === normalizeCode(r.iata) && x.date === r.date)) {
+              showToast("이미 내 스케줄에 저장된 항공편입니다.");
+              return;
+            }
             const routeText = (r.origin && r.destination)
               ? `${r.origin.city || r.origin.iata}(${r.origin.iata}) → ${r.destination.city || r.destination.iata}(${r.destination.iata})`
               : "노선 확인";
@@ -1465,6 +2056,8 @@
             });
             saveSchedules();
             renderScheduleList();
+            addBtn.textContent = "✓ 저장됨";
+            addBtn.className = "btn btn-soft btn-md";
             showToast(`${r.iata} 일정이 내 스케줄에 저장되었습니다.`);
           });
         }
@@ -1505,13 +2098,13 @@
               <div class="row-between" style="flex-wrap:wrap;">
                 <div class="row-wrap">
                   <span class="pill" style="${badge.style}">${badge.text}</span>
-                  <span style="font-size:0.84rem;color:var(--mute);font-weight:500;" class="tnum">${s.date}</span>
-                  <span style="font-size:1.2rem;font-weight:800;letter-spacing:-0.02em;" class="tnum">${s.flight}</span>
+                  <span style="font-size:0.84rem;color:var(--mute);font-weight:500;" class="tnum">${escapeHtml(s.date)}</span>
+                  <span style="font-size:1.2rem;font-weight:800;letter-spacing:-0.02em;" class="tnum">${escapeHtml(s.flight)}</span>
                 </div>
-                <span class="pill" style="background:var(--surface-2);color:var(--ink2);">${s.terminal}</span>
+                <span class="pill" style="background:var(--surface-2);color:var(--ink2);">${escapeHtml(s.terminal)}</span>
               </div>
 
-              <div style="font-size:1rem;font-weight:700;">${s.route}</div>
+              <div style="font-size:1rem;font-weight:700;">${escapeHtml(s.route)}</div>
 
               <div class="apple-inset row-between tnum" style="flex-wrap:wrap;padding:12px 14px;">
                 <div style="font-size:0.86rem;font-weight:600;">
@@ -1525,7 +2118,7 @@
                 </div>
               </div>
 
-              ${s.memo ? `<div style="font-size:0.86rem;color:var(--mute);font-weight:500;">${s.memo}</div>` : ""}
+              ${s.memo ? `<div style="font-size:0.86rem;color:var(--mute);font-weight:500;">${escapeHtml(s.memo)}</div>` : ""}
 
               <div class="row-wrap" style="padding-top:4px;">
                 <button type="button" data-action="lookup" data-id="${s.id}" class="btn btn-apple btn-md">실시간 조회</button>
@@ -1557,10 +2150,39 @@
           renderScheduleList();
           showToast(`${item.flight} 시각을 15분 지연 반영했습니다.`);
         } else if (action === "delete") {
-          schedules.splice(idx, 1);
+          if (btn.dataset.confirm !== "1") {
+            btn.dataset.confirm = "1";
+            btn.textContent = "한 번 더 눌러 삭제";
+            btn.style.background = "var(--red)";
+            btn.style.color = "#FFFFFF";
+            setTimeout(() => {
+              if (btn && btn.isConnected && btn.dataset.confirm === "1") {
+                btn.dataset.confirm = "";
+                btn.textContent = "삭제";
+                btn.style.background = "";
+                btn.style.color = "var(--red)";
+              }
+            }, 3500);
+            showToast("실수 방지: 한 번 더 누르면 삭제됩니다.");
+            return;
+          }
+          const removed = schedules.splice(idx, 1)[0];
+          lastDeletedBackup = { item: removed, index: idx };
           saveSchedules();
           renderScheduleList();
-          showToast(`${item.flight} 일정이 삭제되었습니다.`);
+          if (currentFlightResult) renderSearchResult(currentFlightResult);
+          showToast(`${removed.flight} 일정이 삭제되었습니다.`, {
+            duration: 5000,
+            onUndo: () => {
+              if (!lastDeletedBackup) return;
+              schedules.splice(Math.min(lastDeletedBackup.index, schedules.length), 0, lastDeletedBackup.item);
+              lastDeletedBackup = null;
+              saveSchedules();
+              renderScheduleList();
+              if (currentFlightResult) renderSearchResult(currentFlightResult);
+              showToast("삭제를 취소하고 일정을 복구했습니다.");
+            }
+          });
         } else if (action === "lookup") {
           switchTab("search");
           searchFlight(item.flight, item.date);
@@ -1650,11 +2272,55 @@
         document.head.appendChild(js);
       }
 
+      let darkLayer = null;
+      let lastRouteBounds = null;
+
+      function greatCirclePoints(lat1, lon1, lat2, lon2, steps = 64) {
+        const toRad = (d) => (d * Math.PI) / 180;
+        const toDeg = (r) => (r * 180) / Math.PI;
+        const p1 = toRad(lat1), l1 = toRad(lon1);
+        const p2 = toRad(lat2), l2 = toRad(lon2);
+        const x1 = Math.cos(p1) * Math.cos(l1), y1 = Math.cos(p1) * Math.sin(l1), z1 = Math.sin(p1);
+        const x2 = Math.cos(p2) * Math.cos(l2), y2 = Math.cos(p2) * Math.sin(l2), z2 = Math.sin(p2);
+        const dot = Math.max(-1, Math.min(1, x1 * x2 + y1 * y2 + z1 * z2));
+        const omega = Math.acos(dot);
+        if (omega < 0.0001) return [[lat1, lon1], [lat2, lon2]];
+        const sinO = Math.sin(omega);
+        const pts = [];
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const a = Math.sin((1 - t) * omega) / sinO;
+          const b = Math.sin(t * omega) / sinO;
+          const x = a * x1 + b * x2;
+          const y = a * y1 + b * y2;
+          const z = a * z1 + b * z2;
+          pts.push([toDeg(Math.atan2(z, Math.sqrt(x * x + y * y))), toDeg(Math.atan2(y, x))]);
+        }
+        return pts;
+      }
+
+      function computeBearing(lat1, lon1, lat2, lon2) {
+        const toRad = (d) => (d * Math.PI) / 180;
+        const toDeg = (r) => (r * 180) / Math.PI;
+        const p1 = toRad(lat1), p2 = toRad(lat2), dl = toRad(lon2 - lon1);
+        const y = Math.sin(dl) * Math.cos(p2);
+        const x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
+        return (toDeg(Math.atan2(y, x)) + 360) % 360;
+      }
+
       function initMapIfNeeded() {
         if (map || typeof L === "undefined") return;
         map = L.map("flightMap", { zoomControl: true }).setView([25.5, 124.5], 4);
-        satLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 17, attribution: "Esri World Imagery" });
-        topoLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", { maxZoom: 17, attribution: "Esri World Topo" });
+        satLayer = L.layerGroup([
+          L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18, attribution: "Esri Imagery" }),
+          L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18, opacity: 0.72 }),
+          L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18 })
+        ]);
+        darkLayer = L.layerGroup([
+          L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, attribution: "Esri Dark Radar" }),
+          L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16 })
+        ]);
+        topoLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18, attribution: "Esri Street Map" });
         satLayer.addTo(map);
         routeGroup = L.layerGroup().addTo(map);
       }
@@ -1667,35 +2333,81 @@
         const dest = (r && r.destination && r.destination.coords) || [121.02, 14.5086];
         const oLatLng = [orig[1], orig[0]];
         const dLatLng = [dest[1], dest[0]];
+        const origCode = (r && r.origin && r.origin.iata) || "PUS";
+        const destCode = (r && r.destination && r.destination.iata) || "MNL";
+        const origCity = (r && r.origin && (r.origin.city || r.origin.name)) || "출발";
+        const destCity = (r && r.destination && (r.destination.city || r.destination.name)) || "도착";
 
-        L.circleMarker(oLatLng, { radius: 8, color: "#FFFFFF", weight: 2.5, fillColor: "#0071E3", fillOpacity: 1 })
-          .bindPopup(`출발: ${(r && r.origin && (r.origin.city || r.origin.iata)) || "PUS"}`)
-          .addTo(routeGroup);
-        L.circleMarker(dLatLng, { radius: 8, color: "#FFFFFF", weight: 2.5, fillColor: "#248A3D", fillOpacity: 1 })
-          .bindPopup(`도착: ${(r && r.destination && (r.destination.city || r.destination.iata)) || "MNL"}`)
-          .addTo(routeGroup);
+        // Smooth 64-point curved Great-Circle aviation arc with glow halo
+        const curvePts = greatCirclePoints(oLatLng[0], oLatLng[1], dLatLng[0], dLatLng[1], 64);
+        L.polyline(curvePts, { color: "#0071E3", weight: 7, opacity: 0.28 }).addTo(routeGroup);
+        const line = L.polyline(curvePts, { color: "#38BDF8", weight: 3.2, dashArray: "9 7", opacity: 0.95 }).addTo(routeGroup);
 
-        const line = L.polyline([oLatLng, dLatLng], { color: "#0A84FF", weight: 3.5, dashArray: "8 6" }).addTo(routeGroup);
-        if (r && r.live && r.live.lat && r.live.lon) {
-          L.circleMarker([r.live.lat, r.live.lon], { radius: 9, color: "#FFFFFF", weight: 2.5, fillColor: "#FF3B30", fillOpacity: 1 })
-            .bindPopup(`${r.iata} 실시간 위치`)
-            .addTo(routeGroup);
+        // Origin & Destination circle markers + crisp floating pill labels
+        L.circleMarker(oLatLng, { radius: 7, color: "#FFFFFF", weight: 2.5, fillColor: "#0071E3", fillOpacity: 1 }).addTo(routeGroup);
+        L.marker(oLatLng, {
+          icon: L.divIcon({ className: "", html: `<div class="airport-map-pill" style="transform:translate(-50%, -145%);">🛫 ${origCode} · ${origCity}</div>`, iconSize: [0, 0] }),
+          interactive: false
+        }).addTo(routeGroup);
+
+        L.circleMarker(dLatLng, { radius: 7, color: "#FFFFFF", weight: 2.5, fillColor: "#248A3D", fillOpacity: 1 }).addTo(routeGroup);
+        L.marker(dLatLng, {
+          icon: L.divIcon({ className: "", html: `<div class="airport-map-pill dest" style="transform:translate(-50%, 35%);">🛬 ${destCode} · ${destCity}</div>`, iconSize: [0, 0] }),
+          interactive: false
+        }).addTo(routeGroup);
+
+        // Live GPS aircraft marker (supports both live.coords [lon, lat] and fallback midpoint on curve)
+        let planePos = curvePts[Math.floor(curvePts.length * 0.5)];
+        let heading = computeBearing(curvePts[30][0], curvePts[30][1], curvePts[34][0], curvePts[34][1]);
+        let isLivePos = false;
+        if (r && r.live && Array.isArray(r.live.coords) && r.live.coords.length === 2) {
+          planePos = [r.live.coords[1], r.live.coords[0]];
+          if (typeof r.live.track === "number") heading = r.live.track;
+          isLivePos = true;
         }
-        map.fitBounds(line.getBounds(), { padding: [44, 44] });
+        const planeColor = isLivePos ? "#34C759" : "#FFFFFF";
+        const planeSvg = `<div class="plane-map-icon" style="transform:rotate(${Math.round(heading)}deg);"><svg width="30" height="30" viewBox="0 0 24 24" fill="${planeColor}" stroke="#0071E3" stroke-width="1.2"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div>`;
+        L.marker(planePos, {
+          icon: L.divIcon({ className: "", html: planeSvg, iconSize: [30, 30], iconAnchor: [15, 15] })
+        }).bindPopup(isLivePos
+          ? `<strong>${r.iata} 실시간 비행 중</strong><br>고도 ${Math.round(r.live.altFt || 0).toLocaleString()} ft · ${Math.round(r.live.speedKmh || (r.live.speedKt || 0) * 1.852)} km/h`
+          : `<strong>${r ? r.iata : "PR463"}</strong> 예정 항로 (${origCode} → ${destCode})`
+        ).addTo(routeGroup);
+
+        lastRouteBounds = line.getBounds();
+        map.fitBounds(lastRouteBounds, { padding: [54, 54] });
         document.getElementById("mapSubtitle").textContent = r
-          ? `${r.iata} (${r.date}) · ${(r.origin && r.origin.iata) || "출발"} → ${(r.destination && r.destination.iata) || "도착"}`
-          : "기본 항로 (PUS → MNL)";
+          ? `${r.iata} (${r.date}) · ${origCode} → ${destCode} · 고해상도 대권 항로`
+          : "고해상도 위성 하이브리드 항로 (PUS → MNL)";
       }
 
-      document.getElementById("btnLayerSat").addEventListener("click", () => {
+      function setMapStyle(mode) {
         if (!map) return;
-        if (map.hasLayer(topoLayer)) map.removeLayer(topoLayer);
-        if (!map.hasLayer(satLayer)) satLayer.addTo(map);
-        document.getElementById("btnLayerSat").className = "btn btn-apple btn-sm";
-        document.getElementById("btnLayerSat").style.cssText = "";
-        document.getElementById("btnLayerTopo").className = "btn btn-soft btn-sm";
-        document.getElementById("btnLayerTopo").style.cssText = "border:none;background:transparent;";
-      });
+        [satLayer, darkLayer, topoLayer].forEach((lyr) => { if (lyr && map.hasLayer(lyr)) map.removeLayer(lyr); });
+        if (mode === "sat" && satLayer) satLayer.addTo(map);
+        if (mode === "dark" && darkLayer) darkLayer.addTo(map);
+        if (mode === "topo" && topoLayer) topoLayer.addTo(map);
+        const ids = { sat: "btnLayerSat", dark: "btnLayerDark", topo: "btnLayerTopo" };
+        Object.entries(ids).forEach(([k, id]) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          if (k === mode) {
+            el.className = "btn btn-apple btn-sm";
+            el.style.cssText = "";
+          } else {
+            el.className = "btn btn-soft btn-sm";
+            el.style.cssText = "border:none;background:transparent;";
+          }
+        });
+      }
+
+      document.getElementById("btnLayerSat").addEventListener("click", () => setMapStyle("sat"));
+      document.getElementById("btnLayerDark").addEventListener("click", () => setMapStyle("dark"));
+      document.getElementById("btnLayerTopo").addEventListener("click", () => setMapStyle("topo"));
+      const fitBtn = document.getElementById("btnFitRoute");
+      if (fitBtn) fitBtn.addEventListener("click", () => { if (map && lastRouteBounds) map.fitBounds(lastRouteBounds, { padding: [54, 54] }); });
+
+
 
       document.getElementById("btnLayerTopo").addEventListener("click", () => {
         if (!map) return;
@@ -1761,6 +2473,35 @@
       }
 
       syncDateQuickPills(todayStr());
+
+      // Global / KR-PH scope switcher
+      document.querySelectorAll("#routeScopeTabs .scope-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const scope = tab.dataset.scope;
+          document.querySelectorAll("#routeScopeTabs .scope-tab").forEach((t) => t.classList.toggle("active", t === tab));
+          document.getElementById("quickChips").classList.toggle("hidden", scope !== "krph");
+          document.getElementById("quickChipsGlobal").classList.toggle("hidden", scope !== "global");
+        });
+      });
+      document.querySelectorAll("#quickChipsGlobal button").forEach((btn) => {
+        btn.addEventListener("click", () => searchFlight(btn.dataset.code, document.getElementById("dateInput").value));
+      });
+      renderRecentChips();
+
+      // Deep Link Support (?flight=PR463&date=2026-12-16)
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const qFlight = params.get("flight");
+        const qDate = params.get("date");
+        if (qDate && /^\d{4}-\d{2}-\d{2}$/.test(qDate)) {
+          document.getElementById("dateInput").value = qDate;
+          syncDateQuickPills(qDate);
+        }
+        if (qFlight && qFlight.trim()) {
+          searchFlight(qFlight, document.getElementById("dateInput").value);
+        }
+      } catch {}
+
       document.getElementById("addDate").value = todayStr();
       schedules = loadSchedules();
       saveSchedules();

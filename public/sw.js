@@ -1,4 +1,4 @@
-const CACHE_NAME = "sky-schedule-v1-3";
+const CACHE_NAME = "sky-schedule-v1-6";
 const SHELL = ["/", "/index.html", "/manifest.json", "/favicon.svg", "/icon-192.png", "/icon-512.png"];
 
 self.addEventListener("install", (e) => {
